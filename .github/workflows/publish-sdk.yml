@@ -1,0 +1,23 @@
+# Publishes sdk/ to npm as qvault-core. Run from Actions → "Publish qvault-core to npm" → Run workflow.
+# Needs a repository secret NPM_TOKEN (an npm "Automation" or granular token with publish rights).
+name: Publish qvault-core to npm
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write   # npm provenance: links the package to this repo and run
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: sdk } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, registry-url: 'https://registry.npmjs.org' }
+      - name: Library matches the app's copy
+        run: cmp qvault-core.js ../qvault-core.js && cmp bip39-en.js ../bip39-en.js
+      - name: Tests
+        run: node ../test.js && node example.js
+      - name: Publish
+        env: { NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}' }
+        run: npm publish --provenance --access public

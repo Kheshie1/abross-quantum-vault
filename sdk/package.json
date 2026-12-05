@@ -1,0 +1,14 @@
+{
+  "name": "qvault-core",
+  "version": "0.2.0",
+  "description": "Quantum-safe Solana vaults: Winternitz one-time keys with a WOTS+C fixed-sum check. Key derivation, signing, PDAs, transactions and RPC helpers in one dependency-free file.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "qvault-core.js", "bip39-en.js", "README.md", "LICENSE"],
+  "keywords": ["solana", "post-quantum", "winternitz", "wots", "quantum-safe", "wallet", "pqc"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Kheshie1/abross-quantum-vault.git", "directory": "sdk" },
+  "homepage": "https://github.com/Kheshie1/abross-quantum-vault/tree/main/sdk",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node ../test.js", "example": "node example.js" }
+}
