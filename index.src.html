@@ -275,8 +275,9 @@ function setVaults(i) { VER = QV.programVersion(pid); cur = QV.vaultFromMaster(m
 async function sync() {
   const s = st();
   try {
-    const found = await QV.scanVaults(net, master, pid, 64, QV.programVersion(pid));
+    const found = await QV.scanVaults(net, master, pid, 64, QV.programVersion(pid), s.spent);
     if (found.index !== s.current) { if (found.index > s.current) log(`Vault chain found on-chain: now at vault #${found.index + 1}`); s.current = found.index; }
+    if (s.spent[s.current]) throw new Error('refusing a vault this device already spent');
     for (const k of Object.keys(s.signed)) if (+k < s.current) { s.spent[k] = s.signed[k]; delete s.signed[k]; }   // those sends went through
     save(s);
     curAcc = found.account;
@@ -308,7 +309,7 @@ async function checkUpgrade() {
   old = null; $('upgradeBox').classList.add('hide');
   if (QV.programVersion(pid) !== 2) return;
   try {
-    const f = await QV.scanVaults(net, master, QV.PROGRAM_V1, 64, 1);
+    const f = await QV.scanVaults(net, master, QV.PROGRAM_V1, 64, 1, (S.get('state.' + QV.PROGRAM_V1, {}) || {}).spent || {});
     if (f.account && f.account.lamports > 0) {
       old = f; $('upAmt').textContent = sol(f.account.lamports) + ' SOL'; $('upIdx').textContent = f.index + 1; $('upgradeBox').classList.remove('hide');
     }
@@ -381,6 +382,7 @@ function makeRec(amount, to, refund) {
   return { amount: amount.toString(), to, refund, nonce: g.nonce, msgHex: QV.hex(g.message) };
 }
 async function doSplit(rec) {
+  if (st().spent[cur.index]) throw new Error('Refusing: this vault already signed a payment that confirmed');
   const msg = QV.unhex(rec.msgHex), amt = BigInt(rec.amount);
   const expect = VER === 1 ? QV.splitMessage(amt, rec.to, rec.refund) : QV.cat(QV.splitMessage(amt, rec.to, rec.refund), QV.u32le(rec.nonce));
   if (!QV.eqBytes(expect, msg)) throw new Error('Refusing: message changed');

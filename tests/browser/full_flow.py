@@ -1,0 +1,16 @@
+exec(open('tests/browser/mock.py').read())
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg,errs=page(b)
+    # v1-era wallet with funds, then upgrade to v2, then a v2 send, then restore
+    pg.click('#newBtn'); words=[s.text_content() for s in pg.query_selector_all('#newList span')]; pg.check('#wroteIt'); pg.click('#useNew'); pg.wait_for_timeout(2000)
+    airdrop(pg)
+    pg.click('#tabRow button[data-id=settings]'); pg.fill('#pidIn',PID); pg.dispatch_event('#pidIn','change'); pg.wait_for_timeout(2000); pg.click('#tabRow button[data-id=vault]')
+    add(pg,'0.5'); send(pg,'0.05'); print('v1 after a send:', pg.text_content('#vChip'), pg.text_content('#vSol'))
+    pg.evaluate("()=>localStorage.setItem('qv.pid', JSON.stringify('%s'))" % PID); pg.reload(); pg.wait_for_timeout(4000)
+    print('upgrade card:', pg.is_visible('#upgradeBox'), pg.text_content('#upAmt'), 'from old #', pg.text_content('#upIdx'))
+    pg.click('#upgradeBtn'); pg.wait_for_timeout(4000); print('after upgrade:', pg.text_content('#vChip'), pg.text_content('#vSol'), pg.is_visible('#upgradeBox'))
+    send(pg,'0.1'); print('v2 send:', pg.text_content('#vChip'), pg.text_content('#vSol'), '| last tx', len(sent[-1]))
+    pg.click('#tabRow button[data-id=hybrid]'); pg.click('#hSign'); pg.wait_for_timeout(2500); print('hybrid:', pg.text_content('#hVerdict')[:22])
+    pg2,e2=page(b); pg2.fill('#restoreIn',' '.join(words)); pg2.click('#restoreBtn'); pg2.wait_for_timeout(5000)
+    print('restore:', pg2.text_content('#vChip'), pg2.text_content('#vSol'), '| upgrade card', pg2.is_visible('#upgradeBox'))
+    print('errors', errs, e2); b.close()

@@ -1,0 +1,11 @@
+exec(open('tests/browser/mock.py').read())
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg,errs=page(b)
+    words=new_wallet(pg); airdrop(pg); add(pg,'0.5'); send(pg,'0.1'); send(pg,'0.1')
+    print('device A:', pg.text_content('#vChip'), pg.text_content('#vSol'))
+    v1addr=pg.evaluate("()=>QV.vaultFromMaster(QV.wordsToMaster(%s),0,QV.PROGRAM_V2,2).addressB58" % json.dumps(' '.join(words)))
+    attacker_reopen(v1addr, PID2); print('attacker re-opened spent vault #1:', v1addr[:8])
+    pg2,e2=page(b); pg2.fill('#restoreIn',' '.join(words)); pg2.click('#restoreBtn'); pg2.wait_for_timeout(4000)
+    print('device B after restore:', pg2.text_content('#vChip'), pg2.text_content('#vSol'), '| log', logs(pg2)[:1])
+    pg.reload(); pg.wait_for_timeout(3000); print('device A reload:', pg.text_content('#vChip'))
+    print('errors', errs, e2); b.close()

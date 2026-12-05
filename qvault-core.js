@@ -266,14 +266,34 @@ function wordsToMaster(text) {
 /** ML-DSA-65 key seed for the hybrid demo (needs window.MLDSA). */
 const mldsaSeed = master => keccak256(cat(enc('abross-qvault/ml-dsa-65/v1'), master));
 
-/* ---------- where is my current vault? (works on any device, from the chain alone) ---------- */
-async function scanVaults(net, master, programId, max = 64, version = 1) {
+/* ---------- where is my current vault? (works on any device, from the chain alone) ----------
+ * A vault is SPENT once a split or close from it has succeeded. Being open is not enough: a spent vault's
+ * root is public (it was in the open instruction), so anyone can re-open that address. Signing again from a
+ * re-opened vault would reuse a one-time key, so spent-ness is read from the vault's own history. */
+async function vaultSpent(net, address, programId) {
+  const sigs = await net.call('getSignaturesForAddress', [address, { limit: 25 }]);
+  for (const s of sigs) {
+    if (s.err) continue;
+    const tx = await net.call('getTransaction', [s.signature, { encoding: 'json', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+    if (!tx || (tx.meta && tx.meta.err)) continue;
+    const keys = tx.transaction.message.accountKeys.map(k => typeof k === 'string' ? k : k.pubkey);
+    for (const ix of tx.transaction.message.instructions) {
+      if (keys[ix.programIdIndex] !== programId || keys[ix.accounts[0]] !== address) continue;
+      const d = b58decode(ix.data); if (d[0] === 1 || d[0] === 2) return true;
+    }
+  }
+  return { used: sigs.length > 0 };
+}
+/** First vault that is not spent. `knownSpent` = indices this device already saw spend (skipped without RPC). */
+async function scanVaults(net, master, programId, max = 64, version = 1, knownSpent = {}) {
   for (let i = 0; i < max; i++) {
-    const v = vaultFromMaster(master, i, programId, version), acc = await net.account(v.addressB58);
-    if (acc && acc.owner === programId) return { index: i, vault: v, account: acc };
-    if (acc) throw new Error(`Vault #${i + 1} address holds an account not owned by the vault program`);
-    const hist = await net.call('getSignaturesForAddress', [v.addressB58, { limit: 1 }]);
-    if (!hist.length) return { index: i, vault: v, account: null };   // never used: this is the next vault
+    const v = vaultFromMaster(master, i, programId, version);
+    if (knownSpent[i]) continue;
+    const r = await vaultSpent(net, v.addressB58, programId);
+    if (r === true) continue;
+    const acc = await net.account(v.addressB58);
+    if (acc && acc.owner !== programId) throw new Error(`Vault #${i + 1} address holds an account not owned by the vault program`);
+    return { index: i, vault: v, account: acc && acc.owner === programId ? acc : null };
   }
   throw new Error('Scanned too many vaults');
 }
@@ -304,6 +324,6 @@ function rpc(url) {
 const api = { enc, cat, hex, unhex, u64le, u32le, eqBytes, keccak256, sha3_256, sha256, b58encode, b58decode, pubkey, isOnCurve, findProgramAddress,
   HASH_LENGTH, CHAINS, deriveWotsPrivkey, wotsPubkey, wotsSign, wotsRecover, merklize, sigBytes, chain,
   DEFAULT_PROGRAM_ID, ORIGINAL_PROGRAM_ID, PROGRAM_V1, PROGRAM_V2, programVersion, SYSTEM_PROGRAM, LAMPORTS, vaultFromMaster, splitMessage, closeMessage,
-  TARGET_SUM, digestSum, grind, splitMessageV2, closeMessageV2, verifyV2, ixSplitVaultV2, ixCloseVaultV2, masterToWords, wordsToMaster, mldsaSeed, scanVaults, solPriceZar, ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, ixComputeLimit, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
+  TARGET_SUM, digestSum, grind, splitMessageV2, closeMessageV2, verifyV2, vaultSpent, ixSplitVaultV2, ixCloseVaultV2, masterToWords, wordsToMaster, mldsaSeed, scanVaults, solPriceZar, ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, ixComputeLimit, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.QV = api;
 })(typeof window !== 'undefined' ? window : globalThis);
