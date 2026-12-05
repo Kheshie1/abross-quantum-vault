@@ -1,0 +1,75 @@
+# Builds the Winternitz vault program and deploys a fresh, NON-upgradeable copy to Solana devnet.
+# Run it from the Actions tab → "Deploy vault program to devnet" → Run workflow.
+# Needs one repository secret: DEVNET_DEPLOYER = the fee-payer keypair copied from the wallet page
+# (a JSON array of 64 numbers). That wallet must hold about 2 devnet SOL.
+name: Deploy vault program to devnet
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: program
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the deployer secret
+        env:
+          DEPLOYER: ${{ secrets.DEVNET_DEPLOYER }}
+        run: |
+          if [ -z "$DEPLOYER" ]; then
+            echo "::error::Add the DEVNET_DEPLOYER secret first (see README)."; exit 1
+          fi
+          umask 077
+          printf '%s' "$DEPLOYER" > "$RUNNER_TEMP/deployer.json"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install the Solana (Agave) tools
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v2.1.21/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+
+      - name: Make a fresh program address and bake it into the code
+        run: |
+          solana-keygen new --no-bip39-passphrase --silent -o "$RUNNER_TEMP/program.json"
+          PROGRAM_ID=$(solana-keygen pubkey "$RUNNER_TEMP/program.json")
+          echo "PROGRAM_ID=$PROGRAM_ID" >> "$GITHUB_ENV"
+          python3 set_program_id.py "$PROGRAM_ID"
+
+      - name: Build
+        run: cargo build-sbf
+
+      - name: Deploy to devnet (final, no upgrade key)
+        run: |
+          solana config set --url https://api.devnet.solana.com --keypair "$RUNNER_TEMP/deployer.json"
+          echo "Deployer: $(solana address)  balance: $(solana balance)"
+          solana program deploy target/deploy/solana_winternitz_vault.so \
+            --program-id "$RUNNER_TEMP/program.json" --final --use-rpc \
+            --max-sign-attempts 50
+          solana program show "$PROGRAM_ID"
+
+      - name: Report the program ID
+        if: success()
+        run: |
+          {
+            echo "## Vault program deployed to devnet"
+            echo ""
+            echo "Program ID (paste this into the wallet page):"
+            echo ""
+            echo "\`$PROGRAM_ID\`"
+            echo ""
+            echo "[View on explorer](https://explorer.solana.com/address/$PROGRAM_ID?cluster=devnet). Deployed with --final: nobody can upgrade it."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up keys
+        if: always()
+        run: rm -f "$RUNNER_TEMP/deployer.json" "$RUNNER_TEMP/program.json"

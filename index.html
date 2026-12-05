@@ -68,6 +68,10 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
   <p class="mono" id="feeAddr"></p>
   <div class="big"><span id="feeBal">–</span> <small>SOL</small></div>
   <div class="row"><button id="airdropBtn">Get 1 devnet SOL</button><button class="ghost" id="copyFee">Copy address</button><button class="ghost" id="refreshBtn">Refresh</button></div>
+  <details style="margin-top:10px"><summary>Deploy the vault program with this wallet</summary>
+    <p class="note">For the GitHub "Deploy vault program to devnet" workflow. This copies the fee payer's private key (devnet only): paste it as the repository secret <span class="mono">DEVNET_DEPLOYER</span>, nowhere else. Needs about 2 devnet SOL.</p>
+    <div class="row"><button class="ghost" id="copyKey">Copy fee-payer key for GitHub</button></div>
+  </details>
   <p class="note">If the airdrop is rate-limited, paste the address at <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a> (devnet). An ordinary Ed25519 key pays fees only; your savings sit in the vault.</p>
 </section>
 
@@ -308,7 +312,8 @@ async function feePayerFromMaster(master) {
   const key = await crypto.subtle.importKey('pkcs8', cat(PKCS8_PREFIX, seed), { name: 'Ed25519' }, true, ['sign']);
   const jwk = await crypto.subtle.exportKey('jwk', key);
   const pub = b64u(jwk.x);
-  return { publicKey: pub, address: b58encode(pub), sign: async m => new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, key, m)) };
+  return { publicKey: pub, address: b58encode(pub), sign: async m => new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, key, m)),
+    keypairJson: () => JSON.stringify([...seed, ...pub]) }; // Solana CLI keypair format (devnet fee payer only)
 }
 async function buildTx(feePayer, ixs, recentBlockhash) {
   const msg = compileMessage(feePayer.publicKey, ixs, recentBlockhash);
@@ -424,6 +429,7 @@ $('createBtn').onclick = () => { master = crypto.getRandomValues(new Uint8Array(
 $('restoreBtn').onclick = () => { try { const m = QV.unhex($('restoreIn').value); if (m.length !== 32) throw 0; master = m; S.set('master', QV.hex(m)); start(); } catch { $('restoreIn').setCustomValidity('Paste the 64-character backup'); $('restoreIn').reportValidity(); } };
 $('restoreIn').oninput = e => e.target.setCustomValidity('');
 $('copyBackup').onclick = () => navigator.clipboard.writeText(QV.hex(master)).then(() => log('Backup copied')).catch(() => {});
+$('copyKey').onclick = () => navigator.clipboard.writeText(fee.keypairJson()).then(() => log('Fee-payer key copied. Paste it only into the GitHub secret.')).catch(() => log('Copy failed'));
 $('copyFee').onclick = () => navigator.clipboard.writeText(fee.address).then(() => log('Address copied')).catch(() => {});
 let forgetArmed = false;
 $('forgetBtn').onclick = () => { if (!forgetArmed) { forgetArmed = true; $('forgetBtn').textContent = 'Tap again to remove'; setTimeout(() => { forgetArmed = false; $('forgetBtn').textContent = 'Remove wallet from this browser'; }, 4000); return; }

@@ -69,6 +69,10 @@ ok(QV.eqBytes(QV.sigBytes(QV.wotsSign(v0.sk, msg).sig), QV.sigBytes(sig)), 're-s
   ok(nc.verify(null, split.subarray(65), key, split.subarray(1, 65)), 'fee payer sig verifies');
   // message layout: header says 1 signer, 0 ro signers; split ix data = 906 bytes
   const m = split.subarray(65); ok(m[0] === 1 && m[1] === 0, 'header');
+  // keypair JSON = seed ‖ pubkey, and the seed really yields that pubkey
+  const kp = JSON.parse(fp.keypairJson()); ok(kp.length === 64, 'keypair len');
+  const priv = nc.createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.from(kp.slice(0, 32))]), format: 'der', type: 'pkcs8' });
+  ok(nc.createPublicKey(priv).export({ format: 'der', type: 'spki' }).subarray(12).equals(Buffer.from(kp.slice(32))), 'keypair pub matches');
   console.log(`sizes: open ${open.length} B, split ${split.length} B, close ${close.length} B, keygen ${keygenMs} ms`);
   // 7. How hard is forging from ONE leaked signature (no checksum)? log2 of expected tries
   let tot = 0, n = 2000, worst = 0;

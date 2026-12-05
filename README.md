@@ -11,7 +11,9 @@ A phone-first web wallet for the [Solana Winternitz Vault](https://github.com/de
 | `index.html` | The whole app in one file (open it from GitHub Pages) |
 | `qvault-core.js` | The crypto + Solana library, byte-compatible with `solana-winternitz` v0.1.1 |
 | `index.src.html` | App source; `index.html` = this with `qvault-core.js` pasted in |
-| `test.js` | `node test.js` — 43 checks |
+| `test.js` | `node test.js` — 45 checks |
+| `program/` | The vault program (Rust), plus `set_program_id.py` |
+| `.github/workflows/deploy-devnet.yml` | Builds and deploys the program to devnet |
 
 ## Put it online from your phone (GitHub Pages)
 
@@ -19,6 +21,16 @@ A phone-first web wallet for the [Solana Winternitz Vault](https://github.com/de
 2. **Add file → Upload files**, and upload everything from this zip.
 3. **Settings → Pages → Build and deployment → Deploy from a branch → `main` / root → Save**.
 4. After a minute, open `https://<your-username>.github.io/abross-quantum-vault/`.
+
+## Deploy our own vault program (once)
+
+The original program isn't deployed on devnet, so `program/` holds a copy of [deanmlittle/solana-winternitz-vault](https://github.com/deanmlittle/solana-winternitz-vault) (MIT, unchanged except its program ID). A GitHub Action builds it and deploys a fresh copy with `--final`, so **nobody can ever upgrade it**, which also removes the upgrade-key risk.
+
+1. On the wallet page, fund the fee payer with about **2 devnet SOL** (airdrop button or faucet.solana.com).
+2. Open **Fee payer → Deploy the vault program with this wallet → Copy fee-payer key for GitHub**.
+3. In a browser, go to the repo's **Settings → Secrets and variables → Actions → New repository secret**. Name it `DEVNET_DEPLOYER`, paste, and save.
+4. Go to **Actions → Deploy vault program to devnet → Run workflow**.
+5. When it goes green, open the run: the summary shows the new **program ID**. Paste it into the wallet page's **Vault program ID** box and tap **Check program**.
 
 ## Using it
 

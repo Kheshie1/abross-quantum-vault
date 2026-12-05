@@ -200,7 +200,8 @@ async function feePayerFromMaster(master) {
   const key = await crypto.subtle.importKey('pkcs8', cat(PKCS8_PREFIX, seed), { name: 'Ed25519' }, true, ['sign']);
   const jwk = await crypto.subtle.exportKey('jwk', key);
   const pub = b64u(jwk.x);
-  return { publicKey: pub, address: b58encode(pub), sign: async m => new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, key, m)) };
+  return { publicKey: pub, address: b58encode(pub), sign: async m => new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, key, m)),
+    keypairJson: () => JSON.stringify([...seed, ...pub]) }; // Solana CLI keypair format (devnet fee payer only)
 }
 async function buildTx(feePayer, ixs, recentBlockhash) {
   const msg = compileMessage(feePayer.publicKey, ixs, recentBlockhash);
