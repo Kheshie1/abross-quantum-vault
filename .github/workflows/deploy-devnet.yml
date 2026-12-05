@@ -45,25 +45,28 @@ jobs:
           echo "PROGRAM_ID=$PROGRAM_ID" >> "$GITHUB_ENV"
           python3 set_program_id.py "$PROGRAM_ID"
 
-      - name: Build (SBPF v0, the format every cluster accepts)
+      - name: Build and deploy (tries each SBPF format until devnet accepts one; final, no upgrade key)
         run: |
           cargo build-sbf --version
-          cargo build-sbf --arch v0
-          ls -l target/deploy/
-          # byte 48 of the ELF header = e_flags; 0 means SBPF v0
-          echo "e_flags: $(od -An -tu4 -j48 -N4 target/deploy/solana_winternitz_vault.so)"
-
-      - name: Deploy to devnet (final, no upgrade key)
-        run: |
           solana config set --url https://api.devnet.solana.com --keypair "$RUNNER_TEMP/deployer.json"
           echo "Deployer: $(solana address)  balance: $(solana balance)"
-          # get back SOL locked in buffers left by earlier failed attempts
-          solana program close --buffers --bypass-warning || true
-          solana-keygen new --no-bip39-passphrase --silent -o "$RUNNER_TEMP/buffer.json"
-          solana program deploy target/deploy/solana_winternitz_vault.so \
-            --program-id "$RUNNER_TEMP/program.json" --buffer "$RUNNER_TEMP/buffer.json" --final --use-rpc \
-            --max-sign-attempts 50
-          solana program show "$PROGRAM_ID"
+          solana program close --buffers --bypass-warning || true   # reclaim SOL from earlier failed attempts
+          for ARCH in v3 v2 v1 v0; do
+            echo "::group::SBPF $ARCH"
+            rm -rf target/deploy
+            if ! cargo build-sbf --arch "$ARCH"; then echo "build failed for $ARCH"; echo "::endgroup::"; continue; fi
+            solana-keygen new --no-bip39-passphrase --silent --force -o "$RUNNER_TEMP/buffer.json"
+            if solana program deploy target/deploy/solana_winternitz_vault.so \
+                 --program-id "$RUNNER_TEMP/program.json" --buffer "$RUNNER_TEMP/buffer.json" \
+                 --final --use-rpc --max-sign-attempts 50 2>&1 | tee "$RUNNER_TEMP/deploy.log"; [ "${PIPESTATUS[0]}" = 0 ]; then
+              echo "::endgroup::"; echo "DEPLOYED_ARCH=$ARCH" >> "$GITHUB_ENV"
+              solana program show "$PROGRAM_ID"; exit 0
+            fi
+            solana program close --buffers --bypass-warning || true
+            echo "::endgroup::"
+            grep -q "sbpf_version" "$RUNNER_TEMP/deploy.log" || { echo "::error::Deploy failed for a reason other than the SBPF version"; exit 1; }
+          done
+          echo "::error::Devnet accepted none of v3, v2, v1, v0"; exit 1
 
       - name: Report the program ID
         if: success()
@@ -75,7 +78,7 @@ jobs:
             echo ""
             echo "\`$PROGRAM_ID\`"
             echo ""
-            echo "[View on explorer](https://explorer.solana.com/address/$PROGRAM_ID?cluster=devnet). Deployed with --final: nobody can upgrade it."
+            echo "Built as SBPF $DEPLOYED_ARCH. [View on explorer](https://explorer.solana.com/address/$PROGRAM_ID?cluster=devnet). Deployed with --final: nobody can upgrade it."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Clean up keys
