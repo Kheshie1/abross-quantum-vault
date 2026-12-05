@@ -3,243 +3,403 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quantum Vault · Devnet</title>
+<meta name="theme-color" content="#16134a">
+<title>AbrossMask · Quantum Vault</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0d2e);--panel:light-dark(#f3f2fb,#1a1746);--ink:light-dark(#16143f,#ecebff);--soft:light-dark(#5b5890,#a9a6d8);--line:light-dark(#dcdaf0,#2e2a6a);--gold:light-dark(#b8860b,#f0c24b);--indigo:light-dark(#2b2785,#8c86ff);--red:light-dark(#c62839,#ff5d6c);--ok:light-dark(#1d7a4a,#5fd49a)}
+/* AbrossMask v2 — Africa-first wallet; the Quantum Vault is its first mask. Indigo + gold, phone first. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5fd,#0f0d2e);--card:light-dark(#fff,#1a1746);--ink:light-dark(#16143f,#ecebff);--soft:light-dark(#5b5890,#a9a6d8);--line:light-dark(#dcdaf0,#2e2a6a);--gold:#e8b53a;--goldInk:light-dark(#8a6206,#f0c24b);--indigo:light-dark(#2b2785,#8c86ff);--deep:#16134a;--red:light-dark(#c62839,#ff5d6c);--ok:light-dark(#1d7a4a,#5fd49a)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}h1{font-size:clamp(28px,6vw,40px)}h2{font-size:21px}
-main{max-width:760px;margin:0 auto;padding:16px}
-.hero{background:linear-gradient(160deg,#1b1866,#2b2785 60%,#3a2f8f);color:#fff;padding:24px 16px}.hero>div{max-width:760px;margin:0 auto}
-.hero p{color:#d9d7ff;margin:.3em 0 0}.tag{color:#f0c24b;font-weight:600;font-size:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}h2{font-size:22px}h3{font-size:17px}
+main{max-width:560px;margin:0 auto;padding:12px 14px}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
 .note{font-size:13px;color:var(--soft)}.warn{color:var(--red);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-button,input{font:inherit;font-size:16px}
+button,input,textarea{font:inherit;font-size:16px}
 button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--indigo);color:#fff;font-weight:600;cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.gold{background:var(--gold);color:#16143f}button.bad{background:var(--red)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.gold{background:var(--gold);color:#16134a}button.bad{background:var(--red);color:#fff}
 button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+:is(button,input,textarea,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 label{display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:10px}
-input{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.big{font-family:Outfit,sans-serif;font-size:clamp(32px,8vw,44px);font-weight:700;line-height:1}.big small{font-size:16px;color:var(--soft)}
-.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600}
-.p-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.p-bad{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}.p-wait{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold)}
-#log{max-height:260px;overflow:auto;font-size:13px}#log div{padding:4px 0;border-bottom:1px solid var(--line)}
-a{color:var(--indigo)}
-details summary{cursor:pointer;font-weight:600;min-height:32px}
-.hide{display:none}
+input,textarea{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+a{color:var(--indigo)}.hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="hero"><div>
-  <div class="tag">AbrossMask · Quantum Vault · Phase 2 · DEVNET ONLY</div>
-  <h1>Quantum-safe vaults on Solana devnet</h1>
-  <p>Talks to the Solana Winternitz Vault program. Your SOL sits at an address made from a hash-based key. Each vault signs exactly once; the change always moves to the next vault.</p>
-</div></header>
-<main>
 
-<section class="card" id="setupCard">
-  <h2>1 · Your wallet backup</h2>
-  <div id="noWallet">
-    <p style="margin-top:0">One 64-character backup rebuilds every vault key and the fee-payer key. Devnet only: it is kept in this browser's storage.</p>
-    <div class="row"><button id="createBtn">Create new wallet</button></div>
-    <label>Or restore from backup<input id="restoreIn" placeholder="64 hex characters" autocomplete="off" spellcheck="false"></label>
-    <div class="row"><button class="ghost" id="restoreBtn">Restore</button></div>
+<style>
+.top{background:var(--deep);color:#fff;padding:14px 16px 64px}.top>div{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.brand{font-family:Outfit,sans-serif;font-size:22px;font-weight:700;letter-spacing:.2px}.brand b{color:var(--gold)}
+.net{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(232,181,58,.18);color:var(--gold)}
+</style>
+<header class="top"><div><div class="brand"><b>Abross</b>Mask</div><span class="net" id="netPill">Devnet</span></div></header>
+
+<main id="app" style="margin-top:-56px">
+
+<!-- ===== onboarding ===== -->
+<style>
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0;counter-reset:w}
+.words span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px;font-family:"JetBrains Mono",monospace}
+.words span::before{counter-increment:w;content:counter(w) ". ";color:var(--soft);font-size:12px}
+</style>
+<section id="onboard" class="card hide">
+  <h2>A wallet a quantum computer can't open</h2>
+  <p style="margin-top:0">Your savings sit in a vault guarded by hash-based one-time keys. Everything is rebuilt from 24 backup words. Devnet only: nothing here is real money.</p>
+  <div class="row"><button id="newBtn">Create a new wallet</button></div>
+  <div id="newWords" class="hide">
+    <p class="warn" style="margin-bottom:0">Write these 24 words down, in order, on paper. Anyone with them controls the wallet.</p>
+    <div class="words" id="newList"></div>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="wroteIt" style="width:22px;min-height:22px"> I have written them down</label>
+    <div class="row"><button class="gold" id="useNew" disabled>Open my wallet</button></div>
   </div>
-  <div id="haveWallet" class="hide">
-    <details><summary>Show backup (write it down)</summary><p class="mono" id="backup"></p><div class="row"><button class="ghost" id="copyBackup">Copy</button><button class="ghost bad" id="forgetBtn" style="color:#fff">Remove wallet from this browser</button></div></details>
+  <label>Or restore from your backup<textarea id="restoreIn" rows="3" placeholder="24 words, or an old 64-character backup" autocomplete="off" spellcheck="false" autocapitalize="none"></textarea></label>
+  <div class="row"><button class="ghost" id="restoreBtn">Restore</button></div>
+  <p class="note" id="restoreMsg"></p>
+</section>
+
+<!-- ===== mask: Vault ===== -->
+<style>
+.hero{background:linear-gradient(150deg,#1d1960,#2b2785);color:#fff;border:0}
+.hero .note{color:#cfcdf7}.zar{font-family:Outfit,sans-serif;font-size:clamp(36px,10vw,48px);font-weight:700;line-height:1.05}
+.sol{color:#e9e7ff;font-size:15px;margin-top:2px}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(255,255,255,.14);color:#fff;margin-top:12px}
+.chip.ok{background:rgba(95,212,154,.2);color:#9ff0c6}.chip.wait{background:rgba(232,181,58,.22);color:#f6d27a}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.acts button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);min-height:52px;font-size:15px}
+.acts button[aria-pressed=true]{background:var(--gold);color:#16134a;border-color:var(--gold)}
+.chain{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.chain li{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.chain li:last-child{border:0}.chain .cur{font-weight:600;color:var(--goldInk)}
+#log{max-height:240px;overflow:auto;font-size:13px}#log div{padding:5px 0;border-bottom:1px solid var(--line)}
+</style>
+<section class="mask hide" data-mask="vault">
+  <div class="card hero">
+    <div class="note">Quantum Vault balance</div>
+    <div class="zar" id="vZar">R –</div>
+    <div class="sol"><span id="vSol">–</span> SOL <span class="note" id="priceNote"></span></div>
+    <span class="chip" id="vChip">Checking…</span>
+    <div class="acts">
+      <button id="aReceive" aria-pressed="false">Receive</button>
+      <button id="aSend" aria-pressed="false">Send</button>
+      <button id="aAdd" aria-pressed="false">Add from Everyday</button>
+    </div>
+  </div>
+
+  <div class="card hide" id="pReceive">
+    <h3>Receive into vault <span id="rIdx"></span></h3>
+    <div id="rOpen" class="hide"><p class="note" style="margin-top:0">This vault isn't open on-chain yet. Open it before anyone sends to it, or the funds can't be used by the vault.</p><button id="openBtn">Open vault</button></div>
+    <div id="rAddr" class="hide"><p class="mono" id="rAddrTxt"></p><div class="row"><button class="ghost" id="copyVault">Copy address</button></div>
+    <p class="note">Send devnet SOL only. After your next spend, change moves to a new vault with a new address; this address then stops being yours to use.</p></div>
+  </div>
+
+  <div class="card hide" id="pSend">
+    <h3>Send from the vault</h3>
+    <p class="note" style="margin-top:0">Signs once with this vault's one-time key. The rest moves to vault <span id="nIdx"></span>, opened first.</p>
+    <label>Amount (SOL)<input id="amtIn" inputmode="decimal" placeholder="0.1"></label>
+    <div class="note" id="amtZar"></div>
+    <label>To (Solana address)<input id="toIn" class="mono" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+    <div class="row"><button id="sendBtn">Sign once and send</button><button class="ghost" id="toSelf">To my Everyday wallet</button></div>
+  </div>
+
+  <div class="card hide" id="retryBox">
+    <p class="warn" style="margin-top:0">A send from this vault was signed but did not confirm. Its signature may be public, so this vault may only ever re-send that same payment:</p>
+    <p class="mono" id="retryWhat"></p>
+    <button class="bad" id="retryBtn">Re-send the same payment</button>
+  </div>
+
+  <div class="card hide" id="pAdd">
+    <h3>Add SOL from your Everyday wallet</h3>
+    <label>Amount (SOL)<input id="addIn" inputmode="decimal" value="0.5"></label>
+    <div class="row"><button class="gold" id="addBtn">Move into vault</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Vault chain</h3>
+    <ul class="chain" id="chainList"></ul>
+    <p class="note">Each vault signs once. Spending closes it and the change moves to the next.</p>
+  </div>
+  <div class="card"><h3>Activity</h3><div id="log"><div class="note">Nothing yet.</div></div></div>
+</section>
+
+<!-- ===== mask: Everyday ===== -->
+<section class="mask hide" data-mask="everyday">
+  <div class="card">
+    <h2>Everyday wallet</h2>
+    <p class="note" style="margin-top:0">An ordinary Ed25519 account. It pays network fees and holds spending money. It is <b>not</b> quantum-safe: keep savings in the vault.</p>
+    <div class="zar" style="font-size:36px" id="eZar">R –</div><div class="note"><span id="eSol">–</span> SOL</div>
+    <p class="mono" id="eAddr"></p>
+    <div class="row"><button class="ghost" id="copyFee">Copy address</button><button id="airdropBtn">Get 1 devnet SOL</button></div>
+    <p class="note">Airdrop rate-limited? Paste the address at <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>.</p>
+  </div>
+  <div class="card">
+    <h3>Send from Everyday</h3>
+    <label>Amount (SOL)<input id="eAmt" inputmode="decimal" placeholder="0.05"></label>
+    <label>To<input id="eTo" class="mono" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+    <div class="row"><button id="eSend">Send</button></div>
   </div>
 </section>
 
-<section class="card hide" id="netCard">
-  <h2>2 · Network and program</h2>
-  <label>Devnet RPC<input id="rpcIn" value="https://api.devnet.solana.com" autocomplete="off"></label>
-  <label>Vault program ID<input id="pidIn" class="mono" autocomplete="off"></label>
-  <div class="row"><button class="ghost" id="checkBtn">Check program</button><span id="progStatus" class="pill p-wait">Not checked</span></div>
-  <p class="note" id="progNote"></p>
+<!-- ===== mask: Hybrid lab ===== -->
+<style>
+.sz{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.sz i{display:block;height:12px;border-radius:6px;background:var(--indigo)}.sz span:last-child{text-align:right;white-space:nowrap}
+</style>
+<section class="mask hide" data-mask="hybrid">
+  <div class="card">
+    <h2>Hybrid signatures lab</h2>
+    <p class="note" style="margin-top:0">One message, two signatures: Ed25519 (today's Solana) and ML-DSA-65 (NIST FIPS 204, post-quantum). Both keys come from your 24 words. A hybrid stays safe as long as either one holds.</p>
+    <label>Message<input id="hMsg" value="Pay 10 SOL to Thandi, 5 Dec 2026"></label>
+    <div class="row"><button id="hSign">Sign with both</button><button class="ghost" id="hTamper" disabled>Change one letter and verify</button></div>
+    <div id="hOut" class="hide" style="margin-top:12px">
+      <p id="hVerdict" style="font-weight:600;margin:0 0 8px"></p>
+      <div id="hBars"></div>
+      <p class="note">Solana can't check ML-DSA on-chain yet: there is no syscall for it and one signature is 3,309 bytes, past the 1,232-byte transaction limit. That's why the vault uses Winternitz keys today.</p>
+    </div>
+  </div>
 </section>
 
-<section class="card hide" id="feeCard">
-  <h2>3 · Fee payer (pays network fees)</h2>
-  <p class="mono" id="feeAddr"></p>
-  <div class="big"><span id="feeBal">–</span> <small>SOL</small></div>
-  <div class="row"><button id="airdropBtn">Get 1 devnet SOL</button><button class="ghost" id="copyFee">Copy address</button><button class="ghost" id="refreshBtn">Refresh</button></div>
-  <details style="margin-top:10px"><summary>Deploy the vault program with this wallet</summary>
-    <p class="note">For the GitHub "Deploy vault program to devnet" workflow. This copies the fee payer's private key (devnet only): paste it as the repository secret <span class="mono">DEVNET_DEPLOYER</span>, nowhere else. Needs about 2 devnet SOL.</p>
-    <div class="row"><button class="ghost" id="copyKey">Copy fee-payer key for GitHub</button></div>
-  </details>
-  <p class="note">If the airdrop is rate-limited, paste the address at <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a> (devnet). An ordinary Ed25519 key pays fees only; your savings sit in the vault.</p>
-</section>
-
-<section class="card hide" id="vaultCard">
-  <h2>4 · Current vault <span id="vIdx"></span></h2>
-  <p class="mono" id="vAddr"></p>
-  <div class="big"><span id="vBal">–</span> <small>SOL</small></div>
-  <div class="row"><span id="vState" class="pill p-wait">…</span><a id="vLink" target="_blank" rel="noopener">View on explorer</a></div>
-  <div class="row"><button id="openBtn">Open this vault</button></div>
-  <label>Deposit from fee payer (SOL)<input id="depIn" inputmode="decimal" value="0.5"></label>
-  <div class="row"><button class="gold" id="depBtn">Deposit</button></div>
-</section>
-
-<section class="card hide" id="spendCard">
-  <h2>5 · Send from the vault</h2>
-  <p class="note" style="margin-top:0">Signs <span class="mono">amount + recipient + next vault</span> once. The rest of the balance moves to vault <span id="nextIdx"></span>, which is opened first.</p>
-  <label>Amount (SOL)<input id="amtIn" inputmode="decimal" placeholder="0.1"></label>
-  <label>Recipient address<input id="toIn" class="mono" autocomplete="off" spellcheck="false"></label>
-  <div class="row"><button id="sendBtn">Sign once and send</button></div>
-  <div id="retryBox" class="hide"><p class="warn">The last send did not confirm. Its signature may be public, so this vault must never sign anything else. Re-send the exact same payment:</p><div class="row"><button class="bad" id="retryBtn">Re-send the same payment</button></div></div>
-</section>
-
-<section class="card hide" id="logCard">
-  <h2>Activity</h2><div id="log"></div>
-</section>
-
-<section class="card">
-  <h2>Safety notes</h2>
-  <ul class="note" style="padding-left:1.2em;margin:0">
-    <li>Devnet SOL has no value. Do not use this with real money: nothing here is audited.</li>
-    <li>Each vault key signs one message, ever. This app records the message before sending and refuses anything different.</li>
-    <li>The program's v0.1.1 signatures have no checksum, so a leaked, unconfirmed signature could be forged against with about 2<sup>45</sup> hashes. That is why a failed send can only be re-sent unchanged, and quickly.</li>
-    <li>Program: <a href="https://github.com/deanmlittle/solana-winternitz-vault" target="_blank" rel="noopener">deanmlittle/solana-winternitz-vault</a> (MIT). Solana itself still runs on Ed25519.</li>
-  </ul>
+<!-- ===== mask: Settings ===== -->
+<section class="mask hide" data-mask="settings">
+  <div class="card">
+    <h2>Backup</h2>
+    <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Show my 24 words</summary><div class="words" id="myWords"></div></details>
+  </div>
+  <div class="card">
+    <h2>Masks</h2>
+    <p class="note" style="margin-top:0">Turn features on or off. The vault and settings are always on.</p>
+    <div id="maskToggles"></div>
+  </div>
+  <div class="card">
+    <h2>Network</h2>
+    <label>Devnet RPC<input id="rpcIn" autocomplete="off"></label>
+    <label>Vault program ID<input id="pidIn" class="mono" autocomplete="off"></label>
+    <div class="row"><button class="ghost" id="checkBtn">Check program</button><span class="note" id="progStatus"></span></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Deploy a vault program (advanced)</summary>
+      <p class="note">Copies the Everyday wallet's private key for the GitHub deploy workflow secret <span class="mono">DEVNET_DEPLOYER</span>. Paste it there and nowhere else.</p>
+      <button class="ghost" id="copyKey">Copy Everyday key for GitHub</button></details>
+  </div>
+  <div class="card">
+    <h2>About</h2>
+    <p class="note" style="margin-top:0">Open source (MIT): <a href="https://github.com/Kheshie1/abross-quantum-vault" target="_blank" rel="noopener">Kheshie1/abross-quantum-vault</a>. Vault program by Dean Little, deployed final with no upgrade key. ML-DSA by Paul Miller's noble-post-quantum. Not audited. <a href="classic.html">Classic devnet page</a>.</p>
+    <div class="row"><button class="bad" id="forgetBtn">Remove wallet from this browser</button></div>
+  </div>
 </section>
 </main>
 
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs div{display:flex;gap:4px;max-width:560px;width:100%}
+.tabs button{flex:1;background:transparent;color:var(--soft);min-height:56px;font-size:13px;border-radius:12px;padding:0 4px}
+.tabs button[aria-current=page]{color:var(--ink);background:color-mix(in srgb,var(--gold) 22%,transparent)}
+</style>
+<nav class="tabs hide" id="tabs" aria-label="Masks"><div id="tabRow"></div></nav>
+
+<script>
+<!--WORDS-->
+</script>
 <script>
 <!--CORE-->
+</script>
+<script>
+<!--MLDSA-->
 </script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const S = { get(k, d) { try { const v = localStorage.getItem('qv.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-            set(k, v) { try { localStorage.setItem('qv.' + k, JSON.stringify(v)); } catch {} } };
-let master = null, fee = null, net, pid, cur, nxt;
-const sol = l => (Number(l) / QV.LAMPORTS).toLocaleString(undefined, { maximumFractionDigits: 6 });
-const toLamports = s => { const v = String(s).trim(); if (!/^\d+(\.\d{1,9})?$/.test(v)) throw new Error('Enter an amount like 0.25'); const [a, b = ''] = v.split('.'); return BigInt(a) * 1000000000n + BigInt((b + '000000000').slice(0, 9)); };
-const ex = (kind, id) => `https://explorer.solana.com/${kind}/${id}?cluster=devnet`;
+            set(k, v) { try { localStorage.setItem('qv.' + k, JSON.stringify(v)); } catch {} },
+            del(k) { try { localStorage.removeItem('qv.' + k); } catch {} } };
+const MASKS = [
+  { id: 'vault', name: 'Vault', fixed: true },
+  { id: 'everyday', name: 'Everyday', fixed: true },
+  { id: 'hybrid', name: 'Hybrid lab', fixed: false, about: 'Ed25519 + ML-DSA-65 signatures side by side' },
+  { id: 'settings', name: 'Settings', fixed: true },
+];
+let hState = null;
+let master, fee, net, pid, cur, nxt, price = null, curAcc = null, pendingWords = null, tab = S.get('tab', 'vault');
+const LAM = 1000000000n;
+const sol = l => (Number(l) / 1e9).toLocaleString('en-ZA', { maximumFractionDigits: 4 });
+const zar = l => price == null ? 'R –' : 'R ' + (Number(l) / 1e9 * price).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const toLam = s => { const v = String(s).trim(); if (!/^\d+(\.\d{1,9})?$/.test(v)) throw new Error('Enter an amount like 0.25'); const [a, b = ''] = v.split('.'); return BigInt(a) * LAM + BigInt((b + '000000000').slice(0, 9)); };
+const ex = (k, id) => `https://explorer.solana.com/${k}/${id}?cluster=devnet`;
 function log(text, link) {
+  const box = $('log'); if (box.firstElementChild?.classList.contains('note')) box.textContent = '';
   const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString() + ' · ' + text;
   if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' view'; d.append(a); }
-  $('log').prepend(d); $('logCard').classList.remove('hide');
+  box.prepend(d);
 }
-const busy = (on) => document.querySelectorAll('main button').forEach(b => b.disabled = on);
+const busy = on => document.querySelectorAll('main button').forEach(b => { if (on) { b.dataset.was = b.disabled; b.disabled = true; } else { b.disabled = b.dataset.was === 'true'; } });
+const st = () => S.get('state.' + pid, { current: 0, signed: {}, spent: {} });
+const save = s => S.set('state.' + pid, s);
 
-// state per program: { current: n, signed: { n: {msgHex, kind, amount, to, refund} } }
-const stKey = () => 'state.' + pid;
-const st = () => S.get(stKey(), { current: 0, signed: {} });
-const save = s => S.set(stKey(), s);
+/* ---------- masks / tabs ---------- */
+function enabled() { const off = S.get('masksOff', []); return MASKS.filter(m => m.fixed || !off.includes(m.id)); }
+function renderTabs() {
+  const row = $('tabRow'); row.textContent = '';
+  for (const m of enabled()) { const b = document.createElement('button'); b.textContent = m.name; b.dataset.id = m.id; if (m.id === tab) b.setAttribute('aria-current', 'page'); b.onclick = () => show(m.id); row.append(b); }
+  const tg = $('maskToggles'); tg.textContent = '';
+  for (const m of MASKS.filter(m => !m.fixed)) {
+    const l = document.createElement('label'); l.style.cssText = 'display:flex;gap:10px;align-items:center;font-weight:400';
+    const c = document.createElement('input'); c.type = 'checkbox'; c.style.cssText = 'width:22px;min-height:22px'; c.checked = !S.get('masksOff', []).includes(m.id);
+    c.onchange = () => { const off = new Set(S.get('masksOff', [])); c.checked ? off.delete(m.id) : off.add(m.id); S.set('masksOff', [...off]); renderTabs(); };
+    const t = document.createElement('span'); t.textContent = `${m.name}: ${m.about}`; l.append(c, t); tg.append(l);
+  }
+}
+function show(id) { if (!enabled().some(m => m.id === id)) id = 'vault'; tab = id; S.set('tab', id);
+  document.querySelectorAll('.mask').forEach(s => s.classList.toggle('hide', s.dataset.mask !== id)); renderTabs(); window.scrollTo(0, 0); }
 
-async function confirm(sig) {
-  for (let i = 0; i < 40; i++) {
-    const s = await net.status(sig);
+/* ---------- chain ---------- */
+async function confirmSig(sig) {
+  for (let i = 0; i < 40; i++) { const s = await net.status(sig);
     if (s && s.err) throw new Error('Transaction failed: ' + JSON.stringify(s.err));
     if (s && (s.confirmationStatus === 'confirmed' || s.confirmationStatus === 'finalized')) return;
-    await new Promise(r => setTimeout(r, 1500));
-  }
+    await new Promise(r => setTimeout(r, 1500)); }
   throw new Error('Not confirmed after 60 s');
 }
 async function sendIxs(ixs, label) {
-  const { blockhash } = await net.blockhash();
-  const tx = await QV.buildTx(fee, ixs, blockhash);
-  const sig = await net.send(tx);
-  log(label + ' sent', ex('tx', sig)); await confirm(sig); log(label + ' confirmed'); return sig;
+  const { blockhash } = await net.blockhash(); const tx = await QV.buildTx(fee, ixs, blockhash);
+  const sig = await net.send(tx); log(label + ' sent', ex('tx', sig)); await confirmSig(sig); log(label + ' confirmed'); return sig;
 }
-
-function loadVaults() {
-  const s = st(); pid = $('pidIn').value.trim();
-  cur = QV.vaultFromMaster(master, s.current, pid); nxt = QV.vaultFromMaster(master, s.current + 1, pid);
-  $('vIdx').textContent = '#' + (s.current + 1); $('nextIdx').textContent = '#' + (s.current + 2);
-  $('vAddr').textContent = cur.addressB58; $('vLink').href = ex('address', cur.addressB58);
-  $('retryBox').classList.toggle('hide', !s.signed[s.current]);
+function setVaults(i) { cur = QV.vaultFromMaster(master, i, pid); nxt = QV.vaultFromMaster(master, i + 1, pid); }
+async function sync() {
+  const s = st();
+  try {
+    const found = await QV.scanVaults(net, master, pid);
+    if (found.index !== s.current) { if (found.index > s.current) log(`Vault chain found on-chain: now at vault #${found.index + 1}`); s.current = found.index; save(s); }
+    curAcc = found.account;
+  } catch (e) { log('Could not read the vault chain: ' + e.message); curAcc = null; }
+  setVaults(st().current); await refresh();
 }
 async function refresh() {
+  const s = st();
   try {
-    const [fb, acc] = await Promise.all([net.balance(fee.address), net.account(cur.addressB58)]);
-    $('feeBal').textContent = sol(fb);
-    const opened = acc && acc.owner === pid;
-    $('vBal').textContent = acc ? sol(acc.lamports) : '0';
-    $('vState').className = 'pill ' + (opened ? 'p-ok' : 'p-wait'); $('vState').textContent = opened ? 'Open' : (acc ? 'Funded but not opened by the program' : 'Not opened yet');
-    $('openBtn').classList.toggle('hide', !!opened);
-    return { fb, acc, opened };
+    const [fb, acc] = await Promise.all([net.balance(fee.address), net.account(cur.addressB58)]); curAcc = acc;
+    const open = acc && acc.owner === pid, vl = acc ? acc.lamports : 0;
+    $('vZar').textContent = zar(vl); $('vSol').textContent = sol(vl); $('eZar').textContent = zar(fb); $('eSol').textContent = sol(fb);
+    $('priceNote').textContent = price == null ? '' : `· at R ${price.toLocaleString('en-ZA', { maximumFractionDigits: 0 })}/SOL mainnet price; devnet SOL has no value`;
+    const chip = $('vChip'); chip.className = 'chip ' + (open ? 'ok' : 'wait');
+    chip.textContent = `Vault #${cur.index + 1} · ` + (s.signed[cur.index] ? 'signed, waiting to confirm' : open ? 'open · hash-key, signs once' : 'not opened yet');
+    $('rIdx').textContent = '#' + (cur.index + 1); $('nIdx').textContent = '#' + (cur.index + 2);
+    $('rOpen').classList.toggle('hide', !!open); $('rAddr').classList.toggle('hide', !open); $('rAddrTxt').textContent = cur.addressB58;
+    const rec = s.signed[cur.index]; $('retryBox').classList.toggle('hide', !rec);
+    if (rec) $('retryWhat').textContent = `${sol(BigInt(rec.amount))} SOL → ${rec.to.slice(0, 6)}…${rec.to.slice(-4)}`;
+    const items = []; for (let i = 0; i <= cur.index; i++) items.push(i);
+    const ul = $('chainList'); ul.textContent = '';
+    for (const i of items.slice(-6)) { const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = `Vault #${i + 1}`;
+      const b = document.createElement('span'); b.textContent = i < cur.index ? 'spent and closed' : (open ? 'current' : 'current, not opened'); if (i === cur.index) li.className = 'cur'; li.append(a, b); ul.append(li); }
   } catch (e) { log('Refresh failed: ' + e.message); }
 }
-async function checkProgram() {
-  try {
-    const a = await net.account(pid);
-    const okp = a && a.executable;
-    $('progStatus').className = 'pill ' + (okp ? 'p-ok' : 'p-bad'); $('progStatus').textContent = okp ? 'Program found on devnet' : 'Program not found';
-    $('progNote').textContent = okp ? '' : 'This program is not deployed on devnet. Deploy your own copy (see the README) and paste its ID here.';
-  } catch (e) { $('progStatus').textContent = 'Check failed'; $('progNote').textContent = e.message; }
-}
+async function loadPrice() { try { price = await QV.solPriceZar(); } catch { price = null; } await refresh(); }
+
+/* ---------- start ---------- */
 async function start() {
   fee = await QV.feePayerFromMaster(master);
-  for (const id of ['netCard', 'feeCard', 'vaultCard', 'spendCard']) $(id).classList.remove('hide');
-  $('noWallet').classList.add('hide'); $('haveWallet').classList.remove('hide');
-  $('backup').textContent = QV.hex(master); $('feeAddr').textContent = fee.address;
-  $('pidIn').value = S.get('pid', QV.DEFAULT_PROGRAM_ID); $('rpcIn').value = S.get('rpc', 'https://api.devnet.solana.com');
-  net = QV.rpc($('rpcIn').value.trim()); pid = $('pidIn').value.trim();
-  loadVaults(); await checkProgram(); await refresh();
+  pid = S.get('pid', QV.DEFAULT_PROGRAM_ID); net = QV.rpc(S.get('rpc', 'https://api.devnet.solana.com'));
+  $('rpcIn').value = S.get('rpc', 'https://api.devnet.solana.com'); $('pidIn').value = pid;
+  $('onboard').classList.add('hide'); $('tabs').classList.remove('hide');
+  $('eAddr').textContent = fee.address;
+  const wl = $('myWords'); wl.textContent = ''; for (const w of QV.masterToWords(master)) { const s = document.createElement('span'); s.textContent = w; wl.append(s); }
+  setVaults(st().current); show(tab); await sync(); loadPrice(); setInterval(loadPrice, 300000);
 }
-async function guarded(fn) { busy(true); try { await fn(); } catch (e) { log('Error: ' + (e.message || e)); } finally { busy(false); loadVaults(); await refresh(); } }
+function onboard() { $('onboard').classList.remove('hide'); }
+// buttons whose enabled state depends on app state, re-applied after every action
+const syncButtons = () => { $('hTamper').disabled = !hState; $('useNew').disabled = !$('wroteIt').checked; };
+async function guarded(fn) { busy(true); try { await fn(); } catch (e) { log('Error: ' + (e.message || e)); } finally { busy(false); syncButtons(); await refresh(); } }
 
-$('createBtn').onclick = () => { master = crypto.getRandomValues(new Uint8Array(32)); S.set('master', QV.hex(master)); start(); };
-$('restoreBtn').onclick = () => { try { const m = QV.unhex($('restoreIn').value); if (m.length !== 32) throw 0; master = m; S.set('master', QV.hex(m)); start(); } catch { $('restoreIn').setCustomValidity('Paste the 64-character backup'); $('restoreIn').reportValidity(); } };
-$('restoreIn').oninput = e => e.target.setCustomValidity('');
-$('copyBackup').onclick = () => navigator.clipboard.writeText(QV.hex(master)).then(() => log('Backup copied')).catch(() => {});
-$('copyKey').onclick = () => navigator.clipboard.writeText(fee.keypairJson()).then(() => log('Fee-payer key copied. Paste it only into the GitHub secret.')).catch(() => log('Copy failed'));
-$('copyFee').onclick = () => navigator.clipboard.writeText(fee.address).then(() => log('Address copied')).catch(() => {});
-let forgetArmed = false;
-$('forgetBtn').onclick = () => { if (!forgetArmed) { forgetArmed = true; $('forgetBtn').textContent = 'Tap again to remove'; setTimeout(() => { forgetArmed = false; $('forgetBtn').textContent = 'Remove wallet from this browser'; }, 4000); return; }
-  try { localStorage.removeItem('qv.master'); } catch {} location.reload(); };
-$('rpcIn').onchange = () => { S.set('rpc', $('rpcIn').value.trim()); net = QV.rpc($('rpcIn').value.trim()); refresh(); };
-$('pidIn').onchange = () => { S.set('pid', $('pidIn').value.trim()); loadVaults(); checkProgram(); refresh(); };
-$('checkBtn').onclick = checkProgram;
-$('refreshBtn').onclick = refresh;
-$('airdropBtn').onclick = () => guarded(async () => { const sig = await net.airdrop(fee.address, 1e9); log('Airdrop requested', ex('tx', sig)); await confirm(sig); log('Airdrop arrived'); });
+$('newBtn').onclick = () => { pendingWords = crypto.getRandomValues(new Uint8Array(32)); const l = $('newList'); l.textContent = '';
+  for (const w of QV.masterToWords(pendingWords)) { const s = document.createElement('span'); s.textContent = w; l.append(s); } $('newWords').classList.remove('hide'); };
+$('wroteIt').onchange = e => { $('useNew').disabled = !e.target.checked; };
+$('useNew').onclick = () => { master = pendingWords; S.set('master', QV.hex(master)); start(); };
+$('restoreBtn').onclick = () => { const t = $('restoreIn').value.trim();
+  try { master = /^[0-9a-fA-F]{64}$/.test(t) ? QV.unhex(t) : QV.wordsToMaster(t); S.set('master', QV.hex(master)); $('restoreMsg').textContent = ''; start(); }
+  catch (e) { $('restoreMsg').textContent = e.message; } };
+
+/* ---------- vault actions ---------- */
+const panes = { aReceive: 'pReceive', aSend: 'pSend', aAdd: 'pAdd' };
+for (const [b, p] of Object.entries(panes)) $(b).onclick = () => { const was = $(b).getAttribute('aria-pressed') === 'true';
+  for (const [b2, p2] of Object.entries(panes)) { $(b2).setAttribute('aria-pressed', 'false'); $(p2).classList.add('hide'); }
+  if (!was) { $(b).setAttribute('aria-pressed', 'true'); $(p).classList.remove('hide'); } };
+$('copyVault').onclick = () => navigator.clipboard.writeText(cur.addressB58).then(() => log('Vault address copied')).catch(() => {});
 $('openBtn').onclick = () => guarded(() => sendIxs([QV.ixOpenVault(pid, fee.address, cur)], `Open vault #${cur.index + 1}`));
-$('depBtn').onclick = () => guarded(async () => {
-  const r = await refresh(); if (!r || !r.opened) throw new Error('Open the vault before depositing');
-  await sendIxs([QV.ixTransfer(fee.address, cur.addressB58, toLamports($('depIn').value))], 'Deposit');
+$('amtIn').oninput = () => { try { $('amtZar').textContent = price == null ? '' : '≈ ' + zar(toLam($('amtIn').value)); } catch { $('amtZar').textContent = ''; } };
+$('toSelf').onclick = () => { $('toIn').value = fee.address; };
+$('addBtn').onclick = () => guarded(async () => {
+  const lam = toLam($('addIn').value), ixs = [];
+  if (!(curAcc && curAcc.owner === pid)) ixs.push(QV.ixOpenVault(pid, fee.address, cur));
+  ixs.push(QV.ixTransfer(fee.address, cur.addressB58, lam));
+  await sendIxs(ixs, `Add ${sol(lam)} SOL to vault #${cur.index + 1}`);
 });
-
 async function doSplit(rec) {
   const msg = QV.splitMessage(BigInt(rec.amount), rec.to, rec.refund);
   if (QV.hex(msg) !== rec.msgHex) throw new Error('Refusing: message changed');
   const { sig } = QV.wotsSign(cur.sk, msg);
   if (!QV.eqBytes(QV.merklize(QV.wotsRecover(sig, msg)), cur.root)) throw new Error('Self-check failed');
   await sendIxs([QV.ixComputeLimit(), QV.ixSplitVault(pid, cur, sig, BigInt(rec.amount), rec.to, rec.refund)], `Send from vault #${cur.index + 1}`);
-  const s = st(); s.current = cur.index + 1; save(s); log(`Vault #${cur.index + 1} closed; change is in vault #${cur.index + 2}`);
+  const s = st(); delete s.signed[cur.index]; s.spent[cur.index] = rec; s.current = cur.index + 1; save(s); setVaults(s.current);
+  log(`Vault #${cur.index} closed; change is in vault #${cur.index + 1}`);
 }
 $('sendBtn').onclick = () => guarded(async () => {
   const s = st(); if (s.signed[s.current]) throw new Error('This vault already signed. Use “Re-send the same payment”.');
-  const amount = toLamports($('amtIn').value), to = QV.b58encode(QV.pubkey($('toIn').value.trim()));
+  const amount = toLam($('amtIn').value), to = QV.b58encode(QV.pubkey($('toIn').value.trim()));
   if (to === cur.addressB58 || to === nxt.addressB58) throw new Error('Pick a recipient other than your vaults');
-  const r = await refresh(); if (!r || !r.opened) throw new Error('This vault is not open');
-  if (amount <= 0n || amount > BigInt(r.acc.lamports)) throw new Error('Amount must be above 0 and at most the vault balance');
-  const toBal = await net.balance(to), rent = BigInt(await net.rentExempt(0));
-  if (toBal === 0 && amount < rent) throw new Error(`A brand-new recipient needs at least ${sol(rent)} SOL`);
-  // 1. next vault must exist (program-owned) before it receives the change
+  const acc = await net.account(cur.addressB58); if (!(acc && acc.owner === pid)) throw new Error('This vault is not open');
+  if (amount <= 0n || amount > BigInt(acc.lamports)) throw new Error('Amount must be above 0 and at most the vault balance');
+  const [toBal, rent] = await Promise.all([net.balance(to), net.rentExempt(0)]);
+  if (toBal === 0 && amount < BigInt(rent)) throw new Error(`A brand-new recipient needs at least ${sol(rent)} SOL`);
   const nAcc = await net.account(nxt.addressB58);
   if (!nAcc) await sendIxs([QV.ixOpenVault(pid, fee.address, nxt)], `Open vault #${nxt.index + 1}`);
   else if (nAcc.owner !== pid) throw new Error('Next vault address is in use by someone else');
-  // 2. record the one message this vault will ever sign, THEN sign and send
-  const rec = { kind: 'split', amount: amount.toString(), to, refund: nxt.addressB58, msgHex: QV.hex(QV.splitMessage(amount, to, nxt.addressB58)) };
-  s.signed[s.current] = rec; save(s);
-  await doSplit(rec);
+  const rec = { amount: amount.toString(), to, refund: nxt.addressB58, msgHex: QV.hex(QV.splitMessage(amount, to, nxt.addressB58)) };
+  s.signed[s.current] = rec; save(s);              // record the ONE message this vault will ever sign, before signing
+  await doSplit(rec); $('amtIn').value = ''; $('amtZar').textContent = '';
 });
 $('retryBtn').onclick = () => guarded(async () => {
   const s = st(), rec = s.signed[s.current]; if (!rec) return;
   const acc = await net.account(cur.addressB58);
-  if (!acc) { s.current += 1; save(s); log('The earlier send had already gone through.'); return; }
+  if (!acc) { delete s.signed[s.current]; s.spent[s.current] = rec; s.current += 1; save(s); setVaults(s.current); log('That send had already gone through.'); return; }
   await doSplit(rec);
 });
 
+/* ---------- everyday ---------- */
+$('copyFee').onclick = () => navigator.clipboard.writeText(fee.address).then(() => log('Everyday address copied')).catch(() => {});
+$('airdropBtn').onclick = () => guarded(async () => { const sig = await net.airdrop(fee.address, 1e9); log('Airdrop requested', ex('tx', sig)); await confirmSig(sig); log('Airdrop arrived'); });
+$('eSend').onclick = () => guarded(async () => { const lam = toLam($('eAmt').value), to = QV.b58encode(QV.pubkey($('eTo').value.trim()));
+  await sendIxs([QV.ixTransfer(fee.address, to, lam)], `Everyday send ${sol(lam)} SOL`); });
+
+/* ---------- hybrid lab ---------- */
+function bars(rows) { const max = Math.max(...rows.map(r => r[1])); const box = $('hBars'); box.textContent = '';
+  for (const [name, n] of rows) { const d = document.createElement('div'); d.className = 'sz'; const a = document.createElement('span'); a.textContent = name;
+    const w = document.createElement('span'); const i = document.createElement('i'); i.style.width = Math.max(1, n / max * 100) + '%'; w.append(i);
+    const c = document.createElement('span'); c.textContent = n.toLocaleString() + ' B'; d.append(a, w, c); box.append(d); } }
+$('hSign').onclick = () => guarded(async () => {
+  const msg = QV.enc($('hMsg').value), kp = MLDSA.ml_dsa65.keygen(QV.mldsaSeed(master));
+  const t0 = performance.now(), pq = MLDSA.ml_dsa65.sign(msg, kp.secretKey), ed = await fee.sign(msg), ms = performance.now() - t0;
+  hState = { msg, kp, pq, ed }; await verifyHybrid(msg, `Both signatures valid · signed in ${ms.toFixed(0)} ms`);
+  bars([['Ed25519 sig', ed.length], ['ML-DSA-65 sig', pq.length], ['Winternitz sig', 896], ['ML-DSA-65 key', kp.publicKey.length]]);
+  $('hOut').classList.remove('hide'); $('hTamper').disabled = false;
+});
+async function verifyHybrid(msg, okText) {
+  const pqOk = MLDSA.ml_dsa65.verify(hState.pq, msg, hState.kp.publicKey);
+  const key = await crypto.subtle.importKey('raw', fee.publicKey, { name: 'Ed25519' }, false, ['verify']);
+  const edOk = await crypto.subtle.verify({ name: 'Ed25519' }, key, hState.ed, msg);
+  const v = $('hVerdict'); v.style.color = pqOk && edOk ? 'var(--ok)' : 'var(--red)';
+  v.textContent = pqOk && edOk ? okText : `Rejected · Ed25519 ${edOk ? 'valid' : 'invalid'}, ML-DSA-65 ${pqOk ? 'valid' : 'invalid'}`;
+}
+$('hTamper').onclick = () => guarded(async () => { if (!hState) return; const t = new Uint8Array(hState.msg); t[0] ^= 1; await verifyHybrid(t, ''); });
+
+/* ---------- settings ---------- */
+$('rpcIn').onchange = () => { S.set('rpc', $('rpcIn').value.trim()); net = QV.rpc($('rpcIn').value.trim()); sync(); };
+$('pidIn').onchange = () => { pid = $('pidIn').value.trim(); S.set('pid', pid); setVaults(st().current); sync(); };
+$('checkBtn').onclick = async () => { try { const a = await net.account(pid); $('progStatus').textContent = a && a.executable ? 'Program found on devnet' : 'Program not found'; } catch (e) { $('progStatus').textContent = e.message; } };
+$('copyKey').onclick = () => navigator.clipboard.writeText(fee.keypairJson()).then(() => log('Everyday key copied. Paste it only into the GitHub secret.')).catch(() => {});
+let armed = false;
+$('forgetBtn').onclick = () => { if (!armed) { armed = true; $('forgetBtn').textContent = 'Tap again: I have my 24 words'; setTimeout(() => { armed = false; $('forgetBtn').textContent = 'Remove wallet from this browser'; }, 5000); return; }
+  S.del('master'); location.reload(); };
+
 const saved = S.get('master', null);
-if (saved) { try { master = QV.unhex(saved); start(); } catch { } }
+if (saved) { try { master = QV.unhex(saved); start(); } catch { onboard(); } } else onboard();
 }
 </script>
 </body>

@@ -216,6 +216,42 @@ async function buildTx(feePayer, ixs, recentBlockhash) {
 }
 const toBase64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
 
+
+/* ---------- 24-word backup (BIP-39 wordlist + checksum; the 32-byte master IS the entropy) ---------- */
+function wordlist() { const w = (typeof window !== 'undefined' ? window : globalThis).BIP39_EN; if (!w || w.length !== 2048) throw new Error('wordlist missing'); return w; }
+function masterToWords(master) {
+  if (master.length !== 32) throw new Error('master must be 32 bytes');
+  const W = wordlist(), cs = sha256(master)[0];
+  let bits = ''; for (const b of master) bits += b.toString(2).padStart(8, '0'); bits += cs.toString(2).padStart(8, '0');
+  const out = []; for (let i = 0; i < 264; i += 11) out.push(W[parseInt(bits.slice(i, i + 11), 2)]); return out;
+}
+function wordsToMaster(text) {
+  const W = wordlist(), words = String(text).toLowerCase().trim().split(/\s+/);
+  if (words.length !== 24) throw new Error('Enter all 24 words');
+  let bits = ''; for (const w of words) { const i = W.indexOf(w); if (i < 0) throw new Error('Not a backup word: ' + w); bits += i.toString(2).padStart(11, '0'); }
+  const m = new Uint8Array(32); for (let i = 0; i < 32; i++) m[i] = parseInt(bits.slice(8 * i, 8 * i + 8), 2);
+  if (parseInt(bits.slice(256), 2) !== sha256(m)[0]) throw new Error('Those words do not check out. Look for a typo.');
+  return m;
+}
+/** ML-DSA-65 key seed for the hybrid demo (needs window.MLDSA). */
+const mldsaSeed = master => keccak256(cat(enc('abross-qvault/ml-dsa-65/v1'), master));
+
+/* ---------- where is my current vault? (works on any device, from the chain alone) ---------- */
+async function scanVaults(net, master, programId, max = 64) {
+  for (let i = 0; i < max; i++) {
+    const v = vaultFromMaster(master, i, programId), acc = await net.account(v.addressB58);
+    if (acc && acc.owner === programId) return { index: i, vault: v, account: acc };
+    if (acc) throw new Error(`Vault #${i + 1} address holds an account not owned by the vault program`);
+    const hist = await net.call('getSignaturesForAddress', [v.addressB58, { limit: 1 }]);
+    if (!hist.length) return { index: i, vault: v, account: null };   // never used: this is the next vault
+  }
+  throw new Error('Scanned too many vaults');
+}
+async function solPriceZar() {
+  const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=zar');
+  const j = await r.json(); const p = j?.solana?.zar; if (!(p > 0)) throw new Error('no price'); return p;
+}
+
 /* ---------- JSON-RPC ---------- */
 function rpc(url) {
   let id = 0;
@@ -238,6 +274,6 @@ function rpc(url) {
 const api = { enc, cat, hex, unhex, u64le, eqBytes, keccak256, sha3_256, sha256, b58encode, b58decode, pubkey, isOnCurve, findProgramAddress,
   HASH_LENGTH, CHAINS, deriveWotsPrivkey, wotsPubkey, wotsSign, wotsRecover, merklize, sigBytes, chain,
   DEFAULT_PROGRAM_ID, ORIGINAL_PROGRAM_ID, SYSTEM_PROGRAM, LAMPORTS, vaultFromMaster, splitMessage, closeMessage,
-  ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, ixComputeLimit, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
+  masterToWords, wordsToMaster, mldsaSeed, scanVaults, solPriceZar, ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, ixComputeLimit, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.QV = api;
 })(typeof window !== 'undefined' ? window : globalThis);

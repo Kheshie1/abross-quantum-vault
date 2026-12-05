@@ -1,4 +1,5 @@
 // Run: node test.js
+require('./bip39-en.js');
 const QV = require('./qvault-core.js');
 const nc = require('crypto');
 let pass = 0, fail = 0;
@@ -53,6 +54,15 @@ ok(QV.sigBytes(sig).length === 896, 'sig 896');
 ok(QV.eqBytes(QV.merklize(QV.wotsRecover(sig, msg)), v0.root), 'recover ok');
 ok(!QV.eqBytes(QV.merklize(QV.wotsRecover(sig, QV.splitMessage(1338n, dest, v1.address))), v0.root), 'tamper fails');
 ok(QV.eqBytes(QV.sigBytes(QV.wotsSign(v0.sk, msg).sig), QV.sigBytes(sig)), 're-sign same message = identical sig');
+
+// 5b. 24-word backup: BIP-39 vectors for 256-bit entropy, round trip, checksum
+const W = s => s.split(' ');
+ok(QV.masterToWords(new Uint8Array(32)).join(' ') === 'abandon '.repeat(23) + 'art', 'bip39 zeros');
+ok(QV.masterToWords(new Uint8Array(32).fill(0x7f)).join(' ') === 'legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth title', 'bip39 7f');
+ok(QV.masterToWords(new Uint8Array(32).fill(0xff)).join(' ') === 'zoo '.repeat(23) + 'vote', 'bip39 ff');
+for (let i = 0; i < 20; i++) { const m = nc.randomBytes(32); ok(QV.eqBytes(QV.wordsToMaster(QV.masterToWords(m).join(' ')), m), 'words roundtrip'); }
+const ws = QV.masterToWords(master); const bad = [...ws]; bad[3] = bad[3] === 'zoo' ? 'zone' : 'zoo';
+let threw = false; try { QV.wordsToMaster(bad.join(' ')); } catch { threw = true; } ok(threw, 'checksum catches typo');
 
 // 6. Instruction + tx sizes
 (async () => {

@@ -3,112 +3,204 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quantum Vault · Devnet</title>
+<meta name="theme-color" content="#16134a">
+<title>AbrossMask · Quantum Vault</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0d2e);--panel:light-dark(#f3f2fb,#1a1746);--ink:light-dark(#16143f,#ecebff);--soft:light-dark(#5b5890,#a9a6d8);--line:light-dark(#dcdaf0,#2e2a6a);--gold:light-dark(#b8860b,#f0c24b);--indigo:light-dark(#2b2785,#8c86ff);--red:light-dark(#c62839,#ff5d6c);--ok:light-dark(#1d7a4a,#5fd49a)}
+/* AbrossMask v2 — Africa-first wallet; the Quantum Vault is its first mask. Indigo + gold, phone first. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5fd,#0f0d2e);--card:light-dark(#fff,#1a1746);--ink:light-dark(#16143f,#ecebff);--soft:light-dark(#5b5890,#a9a6d8);--line:light-dark(#dcdaf0,#2e2a6a);--gold:#e8b53a;--goldInk:light-dark(#8a6206,#f0c24b);--indigo:light-dark(#2b2785,#8c86ff);--deep:#16134a;--red:light-dark(#c62839,#ff5d6c);--ok:light-dark(#1d7a4a,#5fd49a)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}h1{font-size:clamp(28px,6vw,40px)}h2{font-size:21px}
-main{max-width:760px;margin:0 auto;padding:16px}
-.hero{background:linear-gradient(160deg,#1b1866,#2b2785 60%,#3a2f8f);color:#fff;padding:24px 16px}.hero>div{max-width:760px;margin:0 auto}
-.hero p{color:#d9d7ff;margin:.3em 0 0}.tag{color:#f0c24b;font-weight:600;font-size:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}h2{font-size:22px}h3{font-size:17px}
+main{max-width:560px;margin:0 auto;padding:12px 14px}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
 .note{font-size:13px;color:var(--soft)}.warn{color:var(--red);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-button,input{font:inherit;font-size:16px}
+button,input,textarea{font:inherit;font-size:16px}
 button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--indigo);color:#fff;font-weight:600;cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.gold{background:var(--gold);color:#16143f}button.bad{background:var(--red)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.gold{background:var(--gold);color:#16134a}button.bad{background:var(--red);color:#fff}
 button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+:is(button,input,textarea,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 label{display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:10px}
-input{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.big{font-family:Outfit,sans-serif;font-size:clamp(32px,8vw,44px);font-weight:700;line-height:1}.big small{font-size:16px;color:var(--soft)}
-.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600}
-.p-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.p-bad{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}.p-wait{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold)}
-#log{max-height:260px;overflow:auto;font-size:13px}#log div{padding:4px 0;border-bottom:1px solid var(--line)}
-a{color:var(--indigo)}
-details summary{cursor:pointer;font-weight:600;min-height:32px}
-.hide{display:none}
+input,textarea{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+a{color:var(--indigo)}.hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="hero"><div>
-  <div class="tag">AbrossMask · Quantum Vault · Phase 2 · DEVNET ONLY</div>
-  <h1>Quantum-safe vaults on Solana devnet</h1>
-  <p>Talks to the Solana Winternitz Vault program. Your SOL sits at an address made from a hash-based key. Each vault signs exactly once; the change always moves to the next vault.</p>
-</div></header>
-<main>
 
-<section class="card" id="setupCard">
-  <h2>1 · Your wallet backup</h2>
-  <div id="noWallet">
-    <p style="margin-top:0">One 64-character backup rebuilds every vault key and the fee-payer key. Devnet only: it is kept in this browser's storage.</p>
-    <div class="row"><button id="createBtn">Create new wallet</button></div>
-    <label>Or restore from backup<input id="restoreIn" placeholder="64 hex characters" autocomplete="off" spellcheck="false"></label>
-    <div class="row"><button class="ghost" id="restoreBtn">Restore</button></div>
+<style>
+.top{background:var(--deep);color:#fff;padding:14px 16px 64px}.top>div{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.brand{font-family:Outfit,sans-serif;font-size:22px;font-weight:700;letter-spacing:.2px}.brand b{color:var(--gold)}
+.net{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(232,181,58,.18);color:var(--gold)}
+</style>
+<header class="top"><div><div class="brand"><b>Abross</b>Mask</div><span class="net" id="netPill">Devnet</span></div></header>
+
+<main id="app" style="margin-top:-56px">
+
+<!-- ===== onboarding ===== -->
+<style>
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0;counter-reset:w}
+.words span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px;font-family:"JetBrains Mono",monospace}
+.words span::before{counter-increment:w;content:counter(w) ". ";color:var(--soft);font-size:12px}
+</style>
+<section id="onboard" class="card hide">
+  <h2>A wallet a quantum computer can't open</h2>
+  <p style="margin-top:0">Your savings sit in a vault guarded by hash-based one-time keys. Everything is rebuilt from 24 backup words. Devnet only: nothing here is real money.</p>
+  <div class="row"><button id="newBtn">Create a new wallet</button></div>
+  <div id="newWords" class="hide">
+    <p class="warn" style="margin-bottom:0">Write these 24 words down, in order, on paper. Anyone with them controls the wallet.</p>
+    <div class="words" id="newList"></div>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="wroteIt" style="width:22px;min-height:22px"> I have written them down</label>
+    <div class="row"><button class="gold" id="useNew" disabled>Open my wallet</button></div>
   </div>
-  <div id="haveWallet" class="hide">
-    <details><summary>Show backup (write it down)</summary><p class="mono" id="backup"></p><div class="row"><button class="ghost" id="copyBackup">Copy</button><button class="ghost bad" id="forgetBtn" style="color:#fff">Remove wallet from this browser</button></div></details>
+  <label>Or restore from your backup<textarea id="restoreIn" rows="3" placeholder="24 words, or an old 64-character backup" autocomplete="off" spellcheck="false" autocapitalize="none"></textarea></label>
+  <div class="row"><button class="ghost" id="restoreBtn">Restore</button></div>
+  <p class="note" id="restoreMsg"></p>
+</section>
+
+<!-- ===== mask: Vault ===== -->
+<style>
+.hero{background:linear-gradient(150deg,#1d1960,#2b2785);color:#fff;border:0}
+.hero .note{color:#cfcdf7}.zar{font-family:Outfit,sans-serif;font-size:clamp(36px,10vw,48px);font-weight:700;line-height:1.05}
+.sol{color:#e9e7ff;font-size:15px;margin-top:2px}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(255,255,255,.14);color:#fff;margin-top:12px}
+.chip.ok{background:rgba(95,212,154,.2);color:#9ff0c6}.chip.wait{background:rgba(232,181,58,.22);color:#f6d27a}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.acts button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);min-height:52px;font-size:15px}
+.acts button[aria-pressed=true]{background:var(--gold);color:#16134a;border-color:var(--gold)}
+.chain{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.chain li{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.chain li:last-child{border:0}.chain .cur{font-weight:600;color:var(--goldInk)}
+#log{max-height:240px;overflow:auto;font-size:13px}#log div{padding:5px 0;border-bottom:1px solid var(--line)}
+</style>
+<section class="mask hide" data-mask="vault">
+  <div class="card hero">
+    <div class="note">Quantum Vault balance</div>
+    <div class="zar" id="vZar">R –</div>
+    <div class="sol"><span id="vSol">–</span> SOL <span class="note" id="priceNote"></span></div>
+    <span class="chip" id="vChip">Checking…</span>
+    <div class="acts">
+      <button id="aReceive" aria-pressed="false">Receive</button>
+      <button id="aSend" aria-pressed="false">Send</button>
+      <button id="aAdd" aria-pressed="false">Add from Everyday</button>
+    </div>
+  </div>
+
+  <div class="card hide" id="pReceive">
+    <h3>Receive into vault <span id="rIdx"></span></h3>
+    <div id="rOpen" class="hide"><p class="note" style="margin-top:0">This vault isn't open on-chain yet. Open it before anyone sends to it, or the funds can't be used by the vault.</p><button id="openBtn">Open vault</button></div>
+    <div id="rAddr" class="hide"><p class="mono" id="rAddrTxt"></p><div class="row"><button class="ghost" id="copyVault">Copy address</button></div>
+    <p class="note">Send devnet SOL only. After your next spend, change moves to a new vault with a new address; this address then stops being yours to use.</p></div>
+  </div>
+
+  <div class="card hide" id="pSend">
+    <h3>Send from the vault</h3>
+    <p class="note" style="margin-top:0">Signs once with this vault's one-time key. The rest moves to vault <span id="nIdx"></span>, opened first.</p>
+    <label>Amount (SOL)<input id="amtIn" inputmode="decimal" placeholder="0.1"></label>
+    <div class="note" id="amtZar"></div>
+    <label>To (Solana address)<input id="toIn" class="mono" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+    <div class="row"><button id="sendBtn">Sign once and send</button><button class="ghost" id="toSelf">To my Everyday wallet</button></div>
+  </div>
+
+  <div class="card hide" id="retryBox">
+    <p class="warn" style="margin-top:0">A send from this vault was signed but did not confirm. Its signature may be public, so this vault may only ever re-send that same payment:</p>
+    <p class="mono" id="retryWhat"></p>
+    <button class="bad" id="retryBtn">Re-send the same payment</button>
+  </div>
+
+  <div class="card hide" id="pAdd">
+    <h3>Add SOL from your Everyday wallet</h3>
+    <label>Amount (SOL)<input id="addIn" inputmode="decimal" value="0.5"></label>
+    <div class="row"><button class="gold" id="addBtn">Move into vault</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Vault chain</h3>
+    <ul class="chain" id="chainList"></ul>
+    <p class="note">Each vault signs once. Spending closes it and the change moves to the next.</p>
+  </div>
+  <div class="card"><h3>Activity</h3><div id="log"><div class="note">Nothing yet.</div></div></div>
+</section>
+
+<!-- ===== mask: Everyday ===== -->
+<section class="mask hide" data-mask="everyday">
+  <div class="card">
+    <h2>Everyday wallet</h2>
+    <p class="note" style="margin-top:0">An ordinary Ed25519 account. It pays network fees and holds spending money. It is <b>not</b> quantum-safe: keep savings in the vault.</p>
+    <div class="zar" style="font-size:36px" id="eZar">R –</div><div class="note"><span id="eSol">–</span> SOL</div>
+    <p class="mono" id="eAddr"></p>
+    <div class="row"><button class="ghost" id="copyFee">Copy address</button><button id="airdropBtn">Get 1 devnet SOL</button></div>
+    <p class="note">Airdrop rate-limited? Paste the address at <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>.</p>
+  </div>
+  <div class="card">
+    <h3>Send from Everyday</h3>
+    <label>Amount (SOL)<input id="eAmt" inputmode="decimal" placeholder="0.05"></label>
+    <label>To<input id="eTo" class="mono" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+    <div class="row"><button id="eSend">Send</button></div>
   </div>
 </section>
 
-<section class="card hide" id="netCard">
-  <h2>2 · Network and program</h2>
-  <label>Devnet RPC<input id="rpcIn" value="https://api.devnet.solana.com" autocomplete="off"></label>
-  <label>Vault program ID<input id="pidIn" class="mono" autocomplete="off"></label>
-  <div class="row"><button class="ghost" id="checkBtn">Check program</button><span id="progStatus" class="pill p-wait">Not checked</span></div>
-  <p class="note" id="progNote"></p>
+<!-- ===== mask: Hybrid lab ===== -->
+<style>
+.sz{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.sz i{display:block;height:12px;border-radius:6px;background:var(--indigo)}.sz span:last-child{text-align:right;white-space:nowrap}
+</style>
+<section class="mask hide" data-mask="hybrid">
+  <div class="card">
+    <h2>Hybrid signatures lab</h2>
+    <p class="note" style="margin-top:0">One message, two signatures: Ed25519 (today's Solana) and ML-DSA-65 (NIST FIPS 204, post-quantum). Both keys come from your 24 words. A hybrid stays safe as long as either one holds.</p>
+    <label>Message<input id="hMsg" value="Pay 10 SOL to Thandi, 5 Dec 2026"></label>
+    <div class="row"><button id="hSign">Sign with both</button><button class="ghost" id="hTamper" disabled>Change one letter and verify</button></div>
+    <div id="hOut" class="hide" style="margin-top:12px">
+      <p id="hVerdict" style="font-weight:600;margin:0 0 8px"></p>
+      <div id="hBars"></div>
+      <p class="note">Solana can't check ML-DSA on-chain yet: there is no syscall for it and one signature is 3,309 bytes, past the 1,232-byte transaction limit. That's why the vault uses Winternitz keys today.</p>
+    </div>
+  </div>
 </section>
 
-<section class="card hide" id="feeCard">
-  <h2>3 · Fee payer (pays network fees)</h2>
-  <p class="mono" id="feeAddr"></p>
-  <div class="big"><span id="feeBal">–</span> <small>SOL</small></div>
-  <div class="row"><button id="airdropBtn">Get 1 devnet SOL</button><button class="ghost" id="copyFee">Copy address</button><button class="ghost" id="refreshBtn">Refresh</button></div>
-  <details style="margin-top:10px"><summary>Deploy the vault program with this wallet</summary>
-    <p class="note">For the GitHub "Deploy vault program to devnet" workflow. This copies the fee payer's private key (devnet only): paste it as the repository secret <span class="mono">DEVNET_DEPLOYER</span>, nowhere else. Needs about 2 devnet SOL.</p>
-    <div class="row"><button class="ghost" id="copyKey">Copy fee-payer key for GitHub</button></div>
-  </details>
-  <p class="note">If the airdrop is rate-limited, paste the address at <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a> (devnet). An ordinary Ed25519 key pays fees only; your savings sit in the vault.</p>
-</section>
-
-<section class="card hide" id="vaultCard">
-  <h2>4 · Current vault <span id="vIdx"></span></h2>
-  <p class="mono" id="vAddr"></p>
-  <div class="big"><span id="vBal">–</span> <small>SOL</small></div>
-  <div class="row"><span id="vState" class="pill p-wait">…</span><a id="vLink" target="_blank" rel="noopener">View on explorer</a></div>
-  <div class="row"><button id="openBtn">Open this vault</button></div>
-  <label>Deposit from fee payer (SOL)<input id="depIn" inputmode="decimal" value="0.5"></label>
-  <div class="row"><button class="gold" id="depBtn">Deposit</button></div>
-</section>
-
-<section class="card hide" id="spendCard">
-  <h2>5 · Send from the vault</h2>
-  <p class="note" style="margin-top:0">Signs <span class="mono">amount + recipient + next vault</span> once. The rest of the balance moves to vault <span id="nextIdx"></span>, which is opened first.</p>
-  <label>Amount (SOL)<input id="amtIn" inputmode="decimal" placeholder="0.1"></label>
-  <label>Recipient address<input id="toIn" class="mono" autocomplete="off" spellcheck="false"></label>
-  <div class="row"><button id="sendBtn">Sign once and send</button></div>
-  <div id="retryBox" class="hide"><p class="warn">The last send did not confirm. Its signature may be public, so this vault must never sign anything else. Re-send the exact same payment:</p><div class="row"><button class="bad" id="retryBtn">Re-send the same payment</button></div></div>
-</section>
-
-<section class="card hide" id="logCard">
-  <h2>Activity</h2><div id="log"></div>
-</section>
-
-<section class="card">
-  <h2>Safety notes</h2>
-  <ul class="note" style="padding-left:1.2em;margin:0">
-    <li>Devnet SOL has no value. Do not use this with real money: nothing here is audited.</li>
-    <li>Each vault key signs one message, ever. This app records the message before sending and refuses anything different.</li>
-    <li>The program's v0.1.1 signatures have no checksum, so a leaked, unconfirmed signature could be forged against with about 2<sup>45</sup> hashes. That is why a failed send can only be re-sent unchanged, and quickly.</li>
-    <li>Program: <a href="https://github.com/deanmlittle/solana-winternitz-vault" target="_blank" rel="noopener">deanmlittle/solana-winternitz-vault</a> (MIT). Solana itself still runs on Ed25519.</li>
-  </ul>
+<!-- ===== mask: Settings ===== -->
+<section class="mask hide" data-mask="settings">
+  <div class="card">
+    <h2>Backup</h2>
+    <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Show my 24 words</summary><div class="words" id="myWords"></div></details>
+  </div>
+  <div class="card">
+    <h2>Masks</h2>
+    <p class="note" style="margin-top:0">Turn features on or off. The vault and settings are always on.</p>
+    <div id="maskToggles"></div>
+  </div>
+  <div class="card">
+    <h2>Network</h2>
+    <label>Devnet RPC<input id="rpcIn" autocomplete="off"></label>
+    <label>Vault program ID<input id="pidIn" class="mono" autocomplete="off"></label>
+    <div class="row"><button class="ghost" id="checkBtn">Check program</button><span class="note" id="progStatus"></span></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Deploy a vault program (advanced)</summary>
+      <p class="note">Copies the Everyday wallet's private key for the GitHub deploy workflow secret <span class="mono">DEVNET_DEPLOYER</span>. Paste it there and nowhere else.</p>
+      <button class="ghost" id="copyKey">Copy Everyday key for GitHub</button></details>
+  </div>
+  <div class="card">
+    <h2>About</h2>
+    <p class="note" style="margin-top:0">Open source (MIT): <a href="https://github.com/Kheshie1/abross-quantum-vault" target="_blank" rel="noopener">Kheshie1/abross-quantum-vault</a>. Vault program by Dean Little, deployed final with no upgrade key. ML-DSA by Paul Miller's noble-post-quantum. Not audited. <a href="classic.html">Classic devnet page</a>.</p>
+    <div class="row"><button class="bad" id="forgetBtn">Remove wallet from this browser</button></div>
+  </div>
 </section>
 </main>
 
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs div{display:flex;gap:4px;max-width:560px;width:100%}
+.tabs button{flex:1;background:transparent;color:var(--soft);min-height:56px;font-size:13px;border-radius:12px;padding:0 4px}
+.tabs button[aria-current=page]{color:var(--ink);background:color-mix(in srgb,var(--gold) 22%,transparent)}
+</style>
+<nav class="tabs hide" id="tabs" aria-label="Masks"><div id="tabRow"></div></nav>
+
+<script>
+/*! BIP-39 English wordlist (bitcoin/bips, sha256 2f5eed53…dbda) */
+(function(r){r.BIP39_EN='abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid again age agent agree ahead aim air airport aisle alarm album alcohol alert alien all alley allow almost alone alpha already also alter always amateur amazing among amount amused analyst anchor ancient anger angle angry animal ankle announce annual another answer antenna antique anxiety any apart apology appear apple approve april arch arctic area arena argue arm armed armor army around arrange arrest arrive arrow art artefact artist artwork ask aspect assault asset assist assume asthma athlete atom attack attend attitude attract auction audit august aunt author auto autumn average avocado avoid awake aware away awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball bamboo banana banner bar barely bargain barrel base basic basket battle beach bean beauty because become beef before begin behave behind believe below belt bench benefit best betray better between beyond bicycle bid bike bind biology bird birth bitter black blade blame blanket blast bleak bless blind blood blossom blouse blue blur blush board boat body boil bomb bone bonus book boost border boring borrow boss bottom bounce box boy bracket brain brand brass brave bread breeze brick bridge brief bright bring brisk broccoli broken bronze broom brother brown brush bubble buddy budget buffalo build bulb bulk bullet bundle bunker burden burger burst bus business busy butter buyer buzz cabbage cabin cable cactus cage cake call calm camera camp can canal cancel candy cannon canoe canvas canyon capable capital captain car carbon card cargo carpet carry cart case cash casino castle casual cat catalog catch category cattle caught cause caution cave ceiling celery cement census century cereal certain chair chalk champion change chaos chapter charge chase chat cheap check cheese chef cherry chest chicken chief child chimney choice choose chronic chuckle chunk churn cigar cinnamon circle citizen city civil claim clap clarify claw clay clean clerk clever click client cliff climb clinic clip clock clog close cloth cloud clown club clump cluster clutch coach coast coconut code coffee coil coin collect color column combine come comfort comic common company concert conduct confirm congress connect consider control convince cook cool copper copy coral core corn correct cost cotton couch country couple course cousin cover coyote crack cradle craft cram crane crash crater crawl crazy cream credit creek crew cricket crime crisp critic crop cross crouch crowd crucial cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious current curtain curve cushion custom cute cycle dad damage damp dance danger daring dash daughter dawn day deal debate debris decade december decide decline decorate decrease deer defense define defy degree delay deliver demand demise denial dentist deny depart depend deposit depth deputy derive describe desert design desk despair destroy detail detect develop device devote diagram dial diamond diary dice diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover disease dish dismiss disorder display distance divert divide divorce dizzy doctor document dog doll dolphin domain donate donkey donor door dose double dove draft dragon drama drastic draw dream dress drift drill drink drip drive drop drum dry duck dumb dune during dust dutch duty dwarf dynamic eager eagle early earn earth easily east easy echo ecology economy edge edit educate effort egg eight either elbow elder electric elegant element elephant elevator elite else embark embody embrace emerge emotion employ empower empty enable enact end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough enrich enroll ensure enter entire entry envelope episode equal equip era erase erode erosion error erupt escape essay essence estate eternal ethics evidence evil evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust exhibit exile exist exit exotic expand expect expire explain expose express extend extra eye eyebrow fabric face faculty fade faint faith fall false fame family famous fan fancy fantasy farm fashion fat fatal father fatigue fault favorite feature february federal fee feed feel female fence festival fetch fever few fiber fiction field figure file film filter final find fine finger finish fire firm first fiscal fish fit fitness fix flag flame flash flat flavor flee flight flip float flock floor flower fluid flush fly foam focus fog foil fold follow food foot force forest forget fork fortune forum forward fossil foster found fox fragile frame frequent fresh friend fringe frog front frost frown frozen fruit fuel fun funny furnace fury future gadget gain galaxy gallery game gap garage garbage garden garlic garment gas gasp gate gather gauge gaze general genius genre gentle genuine gesture ghost giant gift giggle ginger giraffe girl give glad glance glare glass glide glimpse globe gloom glory glove glow glue goat goddess gold good goose gorilla gospel gossip govern gown grab grace grain grant grape grass gravity great green grid grief grit grocery group grow grunt guard guess guide guilt guitar gun gym habit hair half hammer hamster hand happy harbor hard harsh harvest hat have hawk hazard head health heart heavy hedgehog height hello helmet help hen hero hidden high hill hint hip hire history hobby hockey hold hole holiday hollow home honey hood hope horn horror horse hospital host hotel hour hover hub huge human humble humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea identify idle ignore ill illegal illness image imitate immense immune impact impose improve impulse inch include income increase index indicate indoor industry infant inflict inform inhale inherit initial inject injury inmate inner innocent input inquiry insane insect inside inspire install intact interest into invest invite involve iron island isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel job join joke journey joy judge juice jump jungle junior junk just kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit kitchen kite kitten kiwi knee knife knock know lab label labor ladder lady lake lamp language laptop large later latin laugh laundry lava law lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal legend leisure lemon lend length lens leopard lesson letter level liar liberty library license life lift light like limb limit link lion liquid list little live lizard load loan lobster local lock logic lonely long loop lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics machine mad magic magnet maid mail main major make mammal man manage mandate mango mansion manual maple marble march margin marine market marriage mask mass master match material math matrix matter maximum maze meadow mean measure meat mechanic medal media melody melt member memory mention menu mercy merge merit merry mesh message metal method middle midnight milk million mimic mind minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile model modify mom moment monitor monkey monster month moon moral more morning mosquito mother motion motor mountain mouse move movie much muffin mule multiply muscle museum mushroom music must mutual myself mystery myth naive name napkin narrow nasty nation nature near neck need negative neglect neither nephew nerve nest net network neutral never news next nice night noble noise nominee noodle normal north nose notable note nothing notice novel now nuclear number nurse nut oak obey object oblige obscure observe obtain obvious occur ocean october odor off offer office often oil okay old olive olympic omit once one onion online only open opera opinion oppose option orange orbit orchard order ordinary organ orient original orphan ostrich other outdoor outer output outside oval oven over own owner oxygen oyster ozone pact paddle page pair palace palm panda panel panic panther paper parade parent park parrot party pass patch path patient patrol pattern pause pave payment peace peanut pear peasant pelican pen penalty pencil people pepper perfect permit person pet phone photo phrase physical piano picnic picture piece pig pigeon pill pilot pink pioneer pipe pistol pitch pizza place planet plastic plate play please pledge pluck plug plunge poem poet point polar pole police pond pony pool popular portion position possible post potato pottery poverty powder power practice praise predict prefer prepare present pretty prevent price pride primary print priority prison private prize problem process produce profit program project promote proof property prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter question quick quit quiz quote rabbit raccoon race rack radar radio rail rain raise rally ramp ranch random range rapid rare rate rather raven raw razor ready real reason rebel rebuild recall receive recipe record recycle reduce reflect reform refuse region regret regular reject relax release relief rely remain remember remind remove render renew rent reopen repair repeat replace report require rescue resemble resist resource response result retire retreat return reunion reveal review reward rhythm rib ribbon rice rich ride ridge rifle right rigid ring riot ripple risk ritual rival river road roast robot robust rocket romance roof rookie room rose rotate rough round route royal rubber rude rug rule run runway rural sad saddle sadness safe sail salad salmon salon salt salute same sample sand satisfy satoshi sauce sausage save say scale scan scare scatter scene scheme school science scissors scorpion scout scrap screen script scrub sea search season seat second secret section security seed seek segment select sell seminar senior sense sentence series service session settle setup seven shadow shaft shallow share shed shell sheriff shield shift shine ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle shy sibling sick side siege sight sign silent silk silly silver similar simple since sing siren sister situate six size skate sketch ski skill skin skirt skull slab slam sleep slender slice slide slight slim slogan slot slow slush small smart smile smoke smooth snack snake snap sniff snow soap soccer social sock soda soft solar soldier solid solution solve someone song soon sorry sort soul sound soup source south space spare spatial spawn speak special speed spell spend sphere spice spider spike spin spirit split spoil sponsor spoon sport spot spray spread spring spy square squeeze squirrel stable stadium staff stage stairs stamp stand start state stay steak steel stem step stereo stick still sting stock stomach stone stool story stove strategy street strike strong struggle student stuff stumble style subject submit subway success such sudden suffer sugar suggest suit summer sun sunny sunset super supply supreme sure surface surge surprise surround survey suspect sustain swallow swamp swap swarm swear sweet swift swim swing switch sword symbol symptom syrup system table tackle tag tail talent talk tank tape target task taste tattoo taxi teach team tell ten tenant tennis tent term test text thank that theme then theory there they thing this thought three thrive throw thumb thunder ticket tide tiger tilt timber time tiny tip tired tissue title toast tobacco today toddler toe together toilet token tomato tomorrow tone tongue tonight tool tooth top topic topple torch tornado tortoise toss total tourist toward tower town toy track trade traffic tragic train transfer trap trash travel tray treat tree trend trial tribe trick trigger trim trip trophy trouble truck true truly trumpet trust truth try tube tuition tumble tuna tunnel turkey turn turtle twelve twenty twice twin twist two type typical ugly umbrella unable unaware uncle uncover under undo unfair unfold unhappy uniform unique unit universe unknown unlock until unusual unveil update upgrade uphold upon upper upset urban urge usage use used useful useless usual utility vacant vacuum vague valid valley valve van vanish vapor various vast vault vehicle velvet vendor venture venue verb verify version very vessel veteran viable vibrant vicious victory video view village vintage violin virtual virus visa visit visual vital vivid vocal voice void volcano volume vote voyage wage wagon wait walk wall walnut want warfare warm warrior wash wasp waste water wave way wealth weapon wear weasel weather web wedding weekend weird welcome west wet whale what wheat wheel when where whip whisper wide width wife wild will win window wine wing wink winner winter wire wisdom wise wish witness wolf woman wonder wood wool word work world worry worth wrap wreck wrestle wrist write wrong yard year yellow you young youth zebra zero zone zoo'.split(' ');})(typeof window!=='undefined'?window:globalThis);
+
+</script>
 <script>
 /*! Quantum Vault core — byte-compatible with deanmlittle/solana-winternitz-vault
  *  (solana-winternitz v0.1.1: 32 chains x 28-byte Keccak hashes, 256 steps, no checksum).
@@ -328,6 +420,42 @@ async function buildTx(feePayer, ixs, recentBlockhash) {
 }
 const toBase64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
 
+
+/* ---------- 24-word backup (BIP-39 wordlist + checksum; the 32-byte master IS the entropy) ---------- */
+function wordlist() { const w = (typeof window !== 'undefined' ? window : globalThis).BIP39_EN; if (!w || w.length !== 2048) throw new Error('wordlist missing'); return w; }
+function masterToWords(master) {
+  if (master.length !== 32) throw new Error('master must be 32 bytes');
+  const W = wordlist(), cs = sha256(master)[0];
+  let bits = ''; for (const b of master) bits += b.toString(2).padStart(8, '0'); bits += cs.toString(2).padStart(8, '0');
+  const out = []; for (let i = 0; i < 264; i += 11) out.push(W[parseInt(bits.slice(i, i + 11), 2)]); return out;
+}
+function wordsToMaster(text) {
+  const W = wordlist(), words = String(text).toLowerCase().trim().split(/\s+/);
+  if (words.length !== 24) throw new Error('Enter all 24 words');
+  let bits = ''; for (const w of words) { const i = W.indexOf(w); if (i < 0) throw new Error('Not a backup word: ' + w); bits += i.toString(2).padStart(11, '0'); }
+  const m = new Uint8Array(32); for (let i = 0; i < 32; i++) m[i] = parseInt(bits.slice(8 * i, 8 * i + 8), 2);
+  if (parseInt(bits.slice(256), 2) !== sha256(m)[0]) throw new Error('Those words do not check out. Look for a typo.');
+  return m;
+}
+/** ML-DSA-65 key seed for the hybrid demo (needs window.MLDSA). */
+const mldsaSeed = master => keccak256(cat(enc('abross-qvault/ml-dsa-65/v1'), master));
+
+/* ---------- where is my current vault? (works on any device, from the chain alone) ---------- */
+async function scanVaults(net, master, programId, max = 64) {
+  for (let i = 0; i < max; i++) {
+    const v = vaultFromMaster(master, i, programId), acc = await net.account(v.addressB58);
+    if (acc && acc.owner === programId) return { index: i, vault: v, account: acc };
+    if (acc) throw new Error(`Vault #${i + 1} address holds an account not owned by the vault program`);
+    const hist = await net.call('getSignaturesForAddress', [v.addressB58, { limit: 1 }]);
+    if (!hist.length) return { index: i, vault: v, account: null };   // never used: this is the next vault
+  }
+  throw new Error('Scanned too many vaults');
+}
+async function solPriceZar() {
+  const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=zar');
+  const j = await r.json(); const p = j?.solana?.zar; if (!(p > 0)) throw new Error('no price'); return p;
+}
+
 /* ---------- JSON-RPC ---------- */
 function rpc(url) {
   let id = 0;
@@ -350,139 +478,210 @@ function rpc(url) {
 const api = { enc, cat, hex, unhex, u64le, eqBytes, keccak256, sha3_256, sha256, b58encode, b58decode, pubkey, isOnCurve, findProgramAddress,
   HASH_LENGTH, CHAINS, deriveWotsPrivkey, wotsPubkey, wotsSign, wotsRecover, merklize, sigBytes, chain,
   DEFAULT_PROGRAM_ID, ORIGINAL_PROGRAM_ID, SYSTEM_PROGRAM, LAMPORTS, vaultFromMaster, splitMessage, closeMessage,
-  ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, ixComputeLimit, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
+  masterToWords, wordsToMaster, mldsaSeed, scanVaults, solPriceZar, ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, ixComputeLimit, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.QV = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(()=>{/*! noble-hashes - MIT License (c) 2022 Paul Miller (paulmillr.com) */function Le(e){return e instanceof Uint8Array||ArrayBuffer.isView(e)&&e.constructor.name==="Uint8Array"&&"BYTES_PER_ELEMENT"in e&&e.BYTES_PER_ELEMENT===1}var Fe=(e)=>e?`"${e}" `:"";function D(e,t=""){if(typeof e!=="number")throw TypeError(Fe(t)+"expected number, got "+typeof e);if(!Number.isSafeInteger(e)||e<0)throw RangeError(Fe(t)+"expected integer >= 0, got "+e);return e}function lt(e,t=""){if(typeof e!=="boolean")throw TypeError(Fe(t)+"expected boolean, got type="+typeof e);return e}function E(e,t,r=""){if(Le(e)&&(t===void 0||e.length===t))return e;if(t!==void 0)D(t,"length");let n=Le(e),s=t!==void 0?` of length ${t}`:"",o=n?`length=${e.length}`:`type=${typeof e}`,c=Fe(r)+"expected Uint8Array"+s+", got "+o;if(!n)throw TypeError(c);throw RangeError(c)}function At(e){if(typeof e!=="function"||typeof e.create!=="function")throw TypeError("expected hash wrapped by utils.createHasher");if(D(e.outputLen),D(e.blockLen),e.outputLen<1||e.blockLen<1)throw Error("hash blockLen / outputLen must be >= 1")}var Wt=(e,t)=>{if(e===null||typeof e!=="object"||Array.isArray(e))throw TypeError((t==="object"?"":`"${t}" `)+"expected object, got type="+typeof e)},dt=(e,t)=>{Wt(e,t);let r=Object.getPrototypeOf(e);if(r!==Object.prototype&&r!==null)throw TypeError(`"${t}" expected plain object`);if(Object.hasOwn(e,"__proto__"))throw TypeError(`"${t}.__proto__" is not allowed`)};function je(e,t=!0){if(e.destroyed)throw Error("hash was destroyed");if(t&&e.finished)throw Error("digest() was already called")}function gt(e,t){E(e,void 0,"output");let r=t.outputLen;if(!(e.length>=r))throw RangeError('"output" expected length >= '+r)}function Me(e){return new Uint32Array(e.buffer,e.byteOffset,Math.floor(e.byteLength/4))}function ve(...e){for(let t=0;t<e.length;t++)e[t].fill(0)}var bt=(()=>new Uint8Array(new Uint32Array([287454020]).buffer)[0]===68)();function Qt(e){return e<<24&4278190080|e<<8&16711680|e>>>8&65280|e>>>24&255}function Jt(e){for(let t=0;t<e.length;t++)e[t]=Qt(e[t]);return e}var $e=bt?(e)=>e:Jt,er=(()=>typeof Uint8Array.from([]).toHex==="function"&&typeof Uint8Array.fromHex==="function")(),tr=Array.from({length:256},(e,t)=>t.toString(16).padStart(2,"0"));function mt(e){if(E(e),er)return e.toHex();let t="";for(let r=0;r<e.length;r++)t+=tr[e[r]];return t}function Ne(...e){let t=0;for(let n=0;n<e.length;n++){let s=e[n];E(s),t+=s.length}let r=new Uint8Array(t);for(let n=0,s=0;n<e.length;n++){let o=e[n];r.set(o,s),s+=o.length}return r}function Xe(e,t,r="opts"){if(dt(e,"defaults"),t!==void 0)dt(t,r);return Object.assign(Object.create(null),e,t)}function xt(e,t={}){if(typeof e!=="function")throw TypeError('"hashCons" expected function, got type='+typeof e);t=Xe({},t,"info");let r=(s,o)=>e(o).update(s).digest(),n=e(void 0);return r.outputLen=n.outputLen,r.blockLen=n.blockLen,r.canXOF=n.canXOF,r.create=(s)=>e(s),Object.assign(r,t),Object.freeze(r)}function ht(e=32){D(e,"bytesLength");let t=typeof globalThis==="object"?globalThis.crypto:null;if(typeof t?.getRandomValues!=="function")throw Error("crypto.getRandomValues must be defined");if(e>65536)throw RangeError(`"bytesLength" expected <= 65536, got ${e}`);return t.getRandomValues(new Uint8Array(e))}var De=(e)=>({oid:Uint8Array.from([6,9,96,134,72,1,101,3,4,2,e])});/*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */function Ge(e,t="object"){if(e===null||typeof e!=="object"||Array.isArray(e))throw TypeError(t==="object"?"expected valid options object":`"${t}" expected object, got type=${typeof e}`);return e}var rr=(e)=>e?`"${e}" `:"";function Rt(e,t=""){if(typeof e!=="boolean")throw TypeError(rr(t)+"expected boolean, got type="+typeof e);return e}function Ut(e,t={},r={},n="object"){Ge(e,n),Ge(t,"fields"),Ge(r,"optFields");function s(c,p,u){let g=n==="object"?`param "${String(c)}"`:`"${n}.${String(c)}"`,h=e[c];if(!Object.hasOwn(e,c)&&(u?h!==void 0:p!=="function"))throw TypeError(`${g} is invalid: expected own property`);if(u&&h===void 0)return;let R=typeof h;if(R!==p||h===null)throw TypeError(`${g} is invalid: expected ${p}, got ${R}`)}let o=(c,p)=>Object.entries(c).forEach(([u,g])=>s(u,g,p));o(t,!1),o(r,!0)}var Ke=(()=>BigInt(4294967295))(),wt=BigInt(32);function nr(e,t=!1){if(t)return{h:Number(e&Ke),l:Number(e>>wt&Ke)};return{h:Number(e>>wt&Ke)|0,l:Number(e&Ke)|0}}function Pt(e,t=!1){let r=e.length,n=new Uint32Array(r),s=new Uint32Array(r);for(let o=0;o<r;o++){let{h:c,l:p}=nr(e[o],t);[n[o],s[o]]=[c,p]}return[n,s]}var or=BigInt(0),Re=BigInt(1),sr=BigInt(2),ir=BigInt(7),ar=BigInt(256),yr=BigInt(113),kt=[],It=[],Bt=[];for(let e=0,t=Re,r=1,n=0;e<24;e++){[r,n]=[n,(2*r+3*n)%5],kt.push(2*(5*n+r)),It.push((e+1)*(e+2)/2%64);let s=or;for(let o=0;o<7;o++)if(t=(t<<Re^(t>>ir)*yr)%ar,t&sr)s^=Re<<(Re<<BigInt(o))-Re;Bt.push(s)}var Lt=Pt(Bt,!0),cr=Lt[0],ur=Lt[1],Tr=(e,t,r)=>e<<r|t>>>32-r,fr=(e,t,r)=>t<<r|e>>>32-r,pr=(e,t,r)=>t<<r-32|e>>>64-r,dr=(e,t,r)=>e<<r-32|t>>>64-r,Ot=(e,t,r)=>r>32?pr(e,t,r):Tr(e,t,r),Et=(e,t,r)=>r>32?dr(e,t,r):fr(e,t,r),he=new Uint32Array(10);function lr(e,t=24){if(!(e instanceof Uint32Array))throw TypeError('"s" expected Uint32Array(50), got type='+typeof e);if(e.length!==50)throw RangeError('"s" expected Uint32Array(50), got length='+e.length);if(D(t,"rounds"),t<1||t>24)throw Error('"rounds" expected integer 1..24');for(let r=24-t;r<24;r++){for(let o=0;o<10;o++)he[o]=e[o]^e[o+10]^e[o+20]^e[o+30]^e[o+40];for(let o=0;o<10;o+=2){let c=(o+8)%10,p=(o+2)%10,u=he[p],g=he[p+1],h=Ot(u,g,1)^he[c],R=Et(u,g,1)^he[c+1];for(let B=0;B<50;B+=10)e[o+B]^=h,e[o+B+1]^=R}let n=e[2],s=e[3];for(let o=0;o<24;o++){let c=It[o],p=Ot(n,s,c),u=Et(n,s,c),g=kt[o];n=e[g],s=e[g+1],e[g]=p,e[g+1]=u}for(let o=0;o<50;o+=10){let c=e[o],p=e[o+1],u=e[o+2],g=e[o+3];e[o]^=~e[o+2]&e[o+4],e[o+1]^=~e[o+3]&e[o+5],e[o+2]^=~e[o+4]&e[o+6],e[o+3]^=~e[o+5]&e[o+7],e[o+4]^=~e[o+6]&e[o+8],e[o+5]^=~e[o+7]&e[o+9],e[o+6]^=~e[o+8]&c,e[o+7]^=~e[o+9]&p,e[o+8]^=~c&u,e[o+9]^=~p&g}e[0]^=cr[r],e[1]^=ur[r]}ve(he)}class ze{state;pos=0;posOut=0;finished=!1;state32;destroyed=!1;blockLen;suffix;outputLen;canXOF;enableXOF=!1;rounds;constructor(e,t,r,n=!1,s=24){if(D(e,"blockLen"),D(t,"suffix"),D(s,"rounds"),lt(n,"enableXOF"),this.blockLen=e,this.suffix=t,this.outputLen=r,this.enableXOF=n,this.canXOF=n,this.rounds=s,D(r,"outputLen"),!(0<e&&e<200))throw Error('"blockLen" must be 1..199');this.state=new Uint8Array(200),this.state32=Me(this.state)}clone(){return this._cloneInto()}keccak(){$e(this.state32),lr(this.state32,this.rounds),$e(this.state32),this.posOut=0,this.pos=0}update(e){je(this),E(e);let{blockLen:t,state:r,state32:n}=this,s=e.length,o=t%4===0&&e.byteOffset%4===0,c=t/4,p=o&&s>=t?Me(e):void 0;for(let u=0;u<s;){if(p!==void 0&&this.pos===0&&u%4===0&&s-u>=t){for(let h=0,R=u/4;h<c;h++)n[h]^=p[R+h];u+=t,this.pos=t,this.keccak();continue}let g=Math.min(t-this.pos,s-u);for(let h=0;h<g;h++)r[this.pos++]^=e[u++];if(this.pos===t)this.keccak()}return this}finish(){if(this.finished)return;this.finished=!0;let{state:e,suffix:t,pos:r,blockLen:n}=this;if(e[r]^=t,(t&128)!==0&&r===n-1)this.keccak();e[n-1]^=128,this.keccak()}writeInto(e){je(this,!1),E(e),this.finish();let t=this.state,{blockLen:r}=this;for(let n=0,s=e.length;n<s;){if(this.posOut>=r)this.keccak();let o=Math.min(r-this.posOut,s-n);e.set(t.subarray(this.posOut,this.posOut+o),n),this.posOut+=o,n+=o}return e}xofInto(e){if(!this.enableXOF)throw Error("XOF is not enabled");return this.writeInto(e)}xof(e){return D(e),this.xofInto(new Uint8Array(e))}digestInto(e){if(gt(e,this),this.finished)throw Error("digest() was already called");this.writeInto(e.length===this.outputLen?e:e.subarray(0,this.outputLen)),this.destroy()}digest(){let e=new Uint8Array(this.outputLen);return this.digestInto(e),e}destroy(){this.destroyed=!0,ve(this.state)}_cloneInto(e){let{blockLen:t,suffix:r,outputLen:n,rounds:s,enableXOF:o}=this;return e||=new ze(t,r,n,o,s),e.blockLen=t,e.state32.set(this.state32),e.pos=this.pos,e.posOut=this.posOut,e.finished=this.finished,e.rounds=s,e.suffix=r,e.outputLen=n,e.enableXOF=o,e.canXOF=this.canXOF,e.destroyed=this.destroyed,e}}var Ft=(e,t,r,n={})=>xt((s={})=>(s=Xe({},s),new ze(t,e,s.dkLen===void 0?r:s.dkLen,!0)),n),Kt=Ft(31,168,16,De(11)),G=Ft(31,136,32,De(12));function Ue(e,t="n"){if(typeof e!=="number")throw TypeError(`wrong u32 integer "${t}": expected number, got type=${typeof e}`);if(!Number.isSafeInteger(e)||e<0||e>4294967295)throw RangeError(`wrong u32 integer "${t}": expected 0..4294967295, got ${e}`);return e}function St(e){return Ue(e,"x"),(e&e-1)===0&&e!==0}function Ve(e,t){if(Ue(e),typeof t!=="number")throw TypeError('"bits" expected number, got type='+typeof t);if(!Number.isSafeInteger(t)||t<0||t>32)throw Error(`expected integer 0 <= bits <= 32, got ${t}`);let r=0;for(let n=0;n<t;n++,e>>>=1)r=r<<1|e&1;return r>>>0}function _t(e){return Ue(e),31-Math.clz32(e)}function Ct(e){if(!e||typeof e!=="object"||typeof e.length!=="number")throw TypeError('"values" expected array-like, got type='+typeof e);let t=e.length;if(!St(t))throw Error("expected positive power-of-two length, got "+t);let r=_t(t);for(let n=0;n<t;n++){let s=Ve(n,r);if(n<s){let o=e[n];e[n]=e[s],e[s]=o}}return e}var Ye=(e,t)=>{Ut(t,{N:"number",roots:"object",dit:"boolean"},{invertButterflies:"boolean",skipStages:"number",brp:"boolean"},"coreOpts");let{N:r,roots:n,dit:s,invertButterflies:o=!1,skipStages:c=0,brp:p=!0}=t;Ue(r,"coreOpts.N");let u=_t(r);if(!St(r))throw Error("FFT: Polynomial size should be power of two");Ue(c,"coreOpts.skipStages");let g=u===0?0:u-1;if(c>g)throw Error(`FFT: wrong skipStages: expected 0 <= skipStages <= ${g}`);if(n.length!==r)throw Error(`FFT: wrong roots length: expected ${r}, got ${n.length}`);let h=s!==o;return(R)=>{if(R.length!==r)throw Error("FFT: wrong Polynomial length");if(s&&p)Ct(R);for(let B=0,ue=1;B<u-c;B++){let J=s?B+1+c:u-B,ee=1<<J,te=ee>>1,me=r>>J;for(let Te=0;Te<r;Te+=ee)for(let d=0,b=ue++;d<te;d++){let O=o?s?r-b:b:d*me,V=Te+d,N=Te+d+te,L=n[O],X=R[N],S=R[V];if(h){let v=e.mul(X,L);R[V]=e.add(S,v),R[N]=e.sub(S,v)}else if(o)R[V]=e.add(X,S),R[N]=e.mul(e.sub(X,S),L);else R[V]=e.add(S,X),R[N]=e.mul(e.sub(S,X),L)}}if(!s&&p)Ct(R);return R}};/*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) */var ie=E;var Ze=ht;function Ar(e,t,r=()=>{}){if(!Array.isArray(e))throw TypeError(`"${t}" expected array, got type=${typeof e}`);for(let n=0;n<e.length;n++)r(e[n],`${t}[${n}]`);return e}function gr(e,t="object"){if(e===null||typeof e!=="object"||Array.isArray(e))throw TypeError(t==="object"?"expected valid options object":`"${t}" expected object, got type=${typeof e}`);return e}function qe(e,t){if(e=E(e),t=E(t),e.length!==t.length)return!1;let r=0;for(let n=0;n<e.length;n++)r|=e[n]^t[n];return r===0}function br(e){if(Le(e))throw TypeError('"opts" expected object, got Uint8Array');gr(e,"opts");let t=Object.getPrototypeOf(e);if(t!==null&&t!==Object.prototype)throw TypeError('"opts" expected a plain object')}var mr=Object.freeze(["context"]),xr=Object.freeze(["context","extraEntropy"]);function Ce(e,t){br(e);let r=Object.assign(Object.create(null),e);for(let[n,s]of Object.entries(r)){if(s===void 0)continue;if(!t.includes(n))throw TypeError('unexpected option "'+String(n)+'"; expected one of: '+t.join(", "))}return Object.freeze(r)}function We(e,t=mr){let r=Ce(e,t);if(r.context!==void 0)E(r.context,void 0,"opts.context");return r}function Se(e,t=xr){let r=Ce(e,t);if(r.context!==void 0)E(r.context,void 0,"opts.context");if(r.extraEntropy!==!1&&r.extraEntropy!==void 0)E(r.extraEntropy,void 0,"opts.extraEntropy");return r}function we(e,...t){let r=(s)=>typeof s==="number"?s:s.bytesLen,n=t.reduce((s,o)=>s+r(o),0);return{bytesLen:n,encode:(s)=>{let o=new Uint8Array(n);for(let c=0,p=0;c<t.length;c++){let u=t[c],g=r(u),h=typeof u==="number"?s[c]:u.encode(s[c]);if(E(h,g,e),o.set(h,p),typeof u!=="number")h.fill(0);p+=g}return o},decode:(s)=>{E(s,n,e);let o=[];for(let c of t){let p=r(c),u=s.subarray(0,p);o.push(typeof c==="number"?u:c.decode(u)),s=s.subarray(p)}return o}}}function ge(e,t){let r=e,n=t*r.bytesLen;return{bytesLen:n,encode:(s)=>{let o=Ar(s,"u");if(o.length!==t)throw RangeError(`vecCoder.encode: wrong length=${o.length}. Expected: ${t}`);let c=new Uint8Array(n);for(let p=0,u=0;p<o.length;p++){let g=r.encode(o[p]);c.set(g,u),g.fill(0),u+=g.length}return c},decode:(s)=>{E(s,n);let o=[];for(let c=0;c<s.length;c+=r.bytesLen)o.push(r.decode(s.subarray(c,c+r.bytesLen)));return o}}}function C(...e){for(let t of e)if(Array.isArray(t))for(let r of t)r.fill(0);else t.fill(0)}function Qe(e){if(D(e,"bits"),e>32)throw RangeError('"bits" expected <= 32, got '+e);return e===32?4294967295:~(-1<<e)>>>0}var Ht=Uint8Array.of();function Je(e,t=Ht){if(E(e,void 0,"msg"),E(t,void 0,"ctx"),t.length>255)throw RangeError("context should be 255 bytes or less");return Ne(new Uint8Array([0,t.length]),t,e)}var hr=Uint8Array.from([6,9,96,134,72,1,101,3,4,2]),Rr=(()=>({"060960864801650304020b":32,"060960864801650304020c":64}))();function et(e,t=0){if(typeof e!=="function"||typeof e.create!=="function")throw TypeError('"hash" expected hash function, got type='+typeof e);At(e),D(t,"requiredStrength");let r=e.oid;if(E(r,void 0,"hash.oid"),!qe(r.subarray(0,10),hr))throw Error('"hash.oid" is invalid: expected NIST hash');let n=Rr[mt(r)];if(n!==void 0&&e.outputLen!==n)throw Error("Pre-hash XOF output length must be "+n+" bytes for this OID, got: "+e.outputLen);let s=e.outputLen*8/2;if(t>s)throw Error("Pre-hash security strength too low: "+s+", required: "+t)}function tt(e,t,r=Ht){if(et(e),E(t,void 0,"msg"),E(r,void 0,"ctx"),r.length>255)throw RangeError("context should be 255 bytes or less");let n=e(t);return Ne(new Uint8Array([1,r.length]),r,e.oid,n)}/*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) */var jt=(e)=>{let{newPoly:t,N:r,Q:n,F:s,ROOT_OF_UNITY:o,brvBits:c,isKyber:p}=e,u=(d,b=n)=>{let O=d%b|0;return(O>=0?O|0:b+O|0)|0},g=(d,b=n)=>{let O=u(d,b)|0;return(O>b>>1?O-b|0:O)|0};function h(){let d=t(r);for(let b=0;b<r;b++){let O=Ve(b,c),V=BigInt(o)**BigInt(O)%BigInt(n);d[b]=Number(V)|0}return d}let R=h(),B=(d)=>{throw Error("not implemented")},ue=p?{add:(d,b)=>{let O=d+b|0;return O>=n?O-n|0:O},sub:(d,b)=>{let O=d-b|0;return O<0?O+n|0:O},mul:(d,b)=>u((d|0)*(b|0))|0,inv:B}:{add:(d,b)=>u((d|0)+(b|0))|0,sub:(d,b)=>u((d|0)-(b|0))|0,mul:(d,b)=>u((d|0)*(b|0))|0,inv:B},J={N:r,roots:R,invertButterflies:!0,skipStages:p?1:0,brp:!1},ee=Ye(ue,{dit:!1,...J}),te=Ye(ue,{dit:!0,...J}),me={encode:(d)=>ee(d),decode:(d)=>{te(d);for(let b=0;b<d.length;b++)d[b]=u(s*d[b]);return d}};return{mod:u,smod:g,nttZetas:R,NTT:{encode:(d)=>me.encode(d),decode:(d)=>me.decode(d)},bitsCoder:(d,b)=>{for(let N=0,L=0;N<r;N++){if(L+=d,L>32)Qe(L);L%=8}let O=Qe(d),V=d*(r/8);return{bytesLen:V,encode:(N)=>{let L=N,X=new Uint8Array(V);for(let S=0,v=0,re=0,Ee=0;S<L.length;S++){v|=(b.encode(L[S])&O)<<re,re+=d;for(;re>=8;re-=8,v>>=8)X[Ee++]=v&255}return X},decode:(N)=>{let L=t(r);for(let X=0,S=0,v=0,re=0;X<N.length;X++){S|=N[X]<<v,v+=8;for(;v>=d;v-=d,S>>=d)L[re++]=b.decode(S&O)}return L}}}}},Mt=(e)=>(t,r)=>{if(!r)r=e.blockLen;let n=new Uint8Array(t.length+2);n.set(t);let s=t.length,o=new Uint8Array(r),c=e.create({}),p=0,u=0;return{stats:()=>({calls:p,xofs:u}),get:(g,h)=>(n[s+0]=g,n[s+1]=h,c.destroy(),c=e.create({}).update(n),p++,()=>(u++,c.xofInto(o))),clean:()=>{c.destroy(),C(o,n)}}},rt=Mt(Kt),nt=Mt(G);/*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) */var vt=Object.freeze(["extraEntropy","externalMu"]),Ur=Object.freeze(["externalMu"]);function $t(e,t){let r=Ce(e,t);if(r.externalMu!==void 0)Rt(r.externalMu,"opts.externalMu");return r}var P=256,ce=8380417,wr=1753,Pr=8347681,be=13,ot=Math.floor((ce-1)/88)|0,st=Math.floor((ce-1)/32)|0,Dt=(()=>Object.freeze({2:Object.freeze({K:4,L:4,D:be,GAMMA1:131072,GAMMA2:ot,TAU:39,ETA:2,OMEGA:80}),3:Object.freeze({K:6,L:5,D:be,GAMMA1:524288,GAMMA2:st,TAU:49,ETA:4,OMEGA:55}),5:Object.freeze({K:8,L:7,D:be,GAMMA1:524288,GAMMA2:st,TAU:60,ETA:2,OMEGA:75})}))(),z=(e)=>new Int32Array(e),x=jt({N:P,Q:ce,F:Pr,ROOT_OF_UNITY:wr,newPoly:z,isKyber:!1,brvBits:8}),Nt=(e)=>e,Pe=(e,t=Nt,r=Nt)=>x.bitsCoder(e,{encode:(n)=>t(r(n)),decode:(n)=>r(t(n))}),ae=(e,t)=>{let r=e,n=t;for(let s=0;s<r.length;s++)r[s]=x.mod(r[s]+n[s]);return r},Xt=(e,t)=>{let r=e,n=t;for(let s=0;s<r.length;s++)r[s]=x.mod(r[s]-n[s]);return r},Or=(e)=>{let t=e;for(let r=0;r<P;r++)t[r]<<=be;return t},Oe=(e,t)=>{let r=e;for(let n=0;n<P;n++)if(Math.abs(x.smod(r[n]))>=t)return!0;return!1},ye=(e,t)=>{let r=e,n=t,s=z(P);for(let o=0;o<r.length;o++)s[o]=x.mod(r[o]*n[o]);return s};function _e(e){let t=e,r=z(P);for(let n=0;n<P;){let s=t();if(s.length%3)throw Error("RejNTTPoly: unaligned block");for(let o=0;n<P&&o<=s.length-3;o+=3){let c=(s[o+0]|s[o+1]<<8|s[o+2]<<16)&8388607;if(c<ce)r[n++]=c}}return r}function Gt(e){let t=e,{K:r,L:n,GAMMA1:s,GAMMA2:o,TAU:c,ETA:p,OMEGA:u}=t,{CRH_BYTES:g,TR_BYTES:h,C_TILDE_BYTES:R,XOF128:B,XOF256:ue,securityLevel:J}=t;if(![2,4].includes(p))throw Error("Wrong ETA");if(![131072,524288].includes(s))throw Error("Wrong GAMMA1");if(![ot,st].includes(o))throw Error("Wrong GAMMA2");let ee=c*p,te=(i)=>{let T=x.mod(i),a=x.smod(T,2*o)|0;if(T-a===ce-1)return{r1:0,r0:a-1|0};return{r1:Math.floor((T-a)/(2*o))|0,r0:a}},me=(i)=>te(i).r1,Te=(i)=>te(i).r0,d=(i,T)=>i<=o||i>ce-o||i===ce-o&&T===0?0:1,b=Math.floor((ce-1)/(2*o)),O=(i,T)=>{let{r1:a,r0:y}=te(T);if(i===1)return y>0?x.mod(a+1,b)|0:x.mod(a-1,b)|0;return a|0},V=(i)=>{let T=x.mod(i),a=x.smod(T,2**be)|0;return{r1:Math.floor((T-a)/2**be)|0,r0:a}},N={bytesLen:u+r,encode:(i)=>{let T=i;if(T===!1)throw Error("hint.encode: hint is false");let a=new Uint8Array(u+r);for(let y=0,f=0;y<r;y++){for(let l=0;l<P;l++)if(T[y][l]!==0)a[f++]=l;a[u+y]=f}return a},decode:(i)=>{let T=[],a=0;for(let y=0;y<r;y++){let f=z(P);if(i[u+y]<a||i[u+y]>u)return!1;for(let l=a;l<i[u+y];l++){if(l>a&&i[l]<=i[l-1])return!1;f[i[l]]=1}a=i[u+y],T.push(f)}for(let y=a;y<u;y++)if(i[y]!==0)return!1;return T}},L=Pe(p===2?3:4,(i)=>p-i,(i)=>{if(!(-p<=i&&i<=p))throw Error(`malformed key s1/s3 ${i} outside of ETA range [${-p}, ${p}]`);return i}),X=Pe(13,(i)=>(1<<be-1)-i),S=Pe(10),v=Pe(s===131072?18:20,(i)=>x.smod(s-i)),re=Pe(o===ot?6:4),Ee=ge(re,r),ke=we("publicKey",32,ge(S,r)),Ie=we("secretKey",32,32,h,ge(L,n),ge(L,r),ge(X,r)),Be=we("signature",R,ge(v,n),N),it=p===2?(i)=>i<15?2-i%5:!1:(i)=>i<9?4-i:!1;function at(i){let T=i,a=z(P);for(let y=0;y<P;){let f=T();for(let l=0;y<P&&l<f.length;l+=1){let m=it(f[l]&15),k=it(f[l]>>4&15);if(m!==!1)a[y++]=m;if(y<P&&k!==!1)a[y++]=k}}return a}let yt=(i)=>{let T=z(P),a=G.create({}).update(i),y=new Uint8Array(G.blockLen);a.xofInto(y);let f=y.slice(0,8);for(let l=P-c,m=8,k=0,_=0;l<P;l++){let H=l+1;for(;H>l;){if(H=y[m++],m<G.blockLen)continue;a.xofInto(y),m=0}if(T[l]=T[H],T[H]=1-((f[k]>>_++&1)<<1),_>=8)k++,_=0}return T},ct=(i)=>{let T=i,a=z(P),y=z(P);for(let f=0;f<T.length;f++){let{r0:l,r1:m}=V(T[f]);a[f]=l,y[f]=m}return{r0:a,r1:y}},Yt=(i,T)=>{let a=i,y=T;for(let f=0;f<P;f++)a[f]=O(y[f],a[f]);return a},Zt=(i,T)=>{let a=i,y=T,f=z(P),l=0;for(let m=0;m<P;m++){let k=d(a[m],y[m]);f[m]=k,l+=k}return{v:f,cnt:l}},ut=32,Tt=we("seed",32,64,32),Y=Object.freeze({info:Object.freeze({type:"internal-ml-dsa"}),lengths:Object.freeze({secretKey:Ie.bytesLen,publicKey:ke.bytesLen,seed:32,signature:Be.bytesLen,signRand:ut}),keygen:(i)=>{let T=new Uint8Array(34),a=i===void 0;if(a)i=Ze(32);if(ie(i,32,"seed"),T.set(i),a)C(i);T[32]=r,T[33]=n;let[y,f,l]=Tt.decode(G(T,{dkLen:Tt.bytesLen})),m=ue(f),k=[];for(let A=0;A<n;A++)k.push(at(m.get(A&255,A>>8&255)));let _=[];for(let A=n;A<n+r;A++)_.push(at(m.get(A&255,A>>8&255)));let H=k.map((A)=>x.NTT.encode(A.slice())),j=[],M=[],q=B(y),F=z(P);for(let A=0;A<r;A++){C(F);for(let I=0;I<n;I++){let K=_e(q.get(I,A));ae(F,ye(K,H[I]))}x.NTT.decode(F);let{r0:pe,r1:U}=ct(ae(F,_[A]));j.push(pe),M.push(U)}let Z=ke.encode([y,M]),ne=G(Z,{dkLen:h}),fe=Ie.encode([y,l,ne,k,_,j]);return q.clean(),m.clean(),C(y,f,l,k,_,H,F,j,M,ne,T),{publicKey:Z,secretKey:fe}},getPublicKey:(i)=>{let[T,a,y,f,l,m]=Ie.decode(i),k=B(T),_=f.map((M)=>x.NTT.encode(M.slice())),H=[],j=z(P);for(let M=0;M<r;M++){j.fill(0);for(let F=0;F<n;F++){let Z=_e(k.get(F,M));ae(j,ye(Z,_[F]))}x.NTT.decode(j),ae(j,l[M]);let{r1:q}=ct(j);H.push(q)}return k.clean(),C(j,_,m,f,l),ke.encode([T,H])},sign:(i,T,a={})=>{a=Se(a,vt),a=$t(a,vt);let{extraEntropy:y,externalMu:f=!1}=a;if(f)ie(i,g,"mu");let l=y===!1||y===void 0,m=y===!1?new Uint8Array(32):y===void 0?Ze(ut):y;ie(m,32,"extraEntropy");let k=(()=>{try{return Ie.decode(T)}catch(U){if(l)C(m);throw U}})(),[_,H,j,M,q,F]=k,Z=[],ne=B(_);for(let U=0;U<r;U++){let I=[];for(let K=0;K<n;K++)I.push(_e(ne.get(K,U)));Z.push(I)}ne.clean();for(let U=0;U<n;U++)x.NTT.encode(M[U]);for(let U=0;U<r;U++)x.NTT.encode(q[U]),x.NTT.encode(F[U]);let fe=f?i:G.create({dkLen:g}).update(j).update(i).digest(),A=G.create({dkLen:g}).update(H).update(m).update(fe).digest();if(l)C(m);ie(A,g);let pe=ue(A,v.bytesLen);e:for(let U=0;;){let I=[];for(let w=0;w<n;w++,U++)I.push(v.decode(pe.get(U&255,U>>8)()));let K=I.map((w)=>x.NTT.encode(w.slice())),W=[];for(let w=0;w<r;w++){let Ae=z(P);for(let Q=0;Q<n;Q++)ae(Ae,ye(Z[w][Q],K[Q]));x.NTT.decode(Ae),W.push(Ae)}let de=W.map((w)=>w.map(me)),le=G.create({dkLen:R}).update(fe).update(Ee.encode(de)).digest(),oe=x.NTT.encode(yt(le)),se=M.map((w)=>ye(w,oe));for(let w=0;w<n;w++)if(ae(x.NTT.decode(se[w]),I[w]),Oe(se[w],s-ee)){C(le,se,oe,de,W,K,I);continue e}let ft=0,xe=[];for(let w=0;w<r;w++){let Ae=x.NTT.decode(ye(q[w],oe)),Q=Xt(W[w],Ae).map(Te);if(Oe(Q,o-ee)){C(le,se,oe,de,W,K,I,xe,Ae,Q);continue e}let He=x.NTT.decode(ye(F[w],oe));if(Oe(He,o)){C(le,se,oe,de,W,K,I,xe,Ae,Q,He);continue e}ae(Q,He);let pt=Zt(Q,de[w]);xe.push(pt.v),ft+=pt.cnt}if(ft>u){C(le,se,oe,de,W,K,I,xe);continue}pe.clean();let qt=Be.encode([le,se,xe]);if(C(le,se,xe,oe,de,W,K,I,A,M,q,F,...Z),!f)C(fe);return qt}throw Error("Unreachable code path reached, report this error")},verify:(i,T,a,y={})=>{y=$t(y,Ur);let{externalMu:f=!1}=y;if(f)ie(T,g,"mu");let[l,m]=ke.decode(a),k=G(a,{dkLen:h});if(i.length!==Be.bytesLen)return!1;let[_,H,j]=Be.decode(i);if(j===!1)return!1;for(let A=0;A<n;A++)if(Oe(H[A],s-ee))return!1;let M=f?T:G.create({dkLen:g}).update(k).update(T).digest(),q=x.NTT.encode(yt(_)),F=H.map((A)=>A.slice());for(let A=0;A<n;A++)x.NTT.encode(F[A]);let Z=[],ne=B(l);for(let A=0;A<r;A++){let pe=ye(x.NTT.encode(Or(m[A])),q),U=z(P);for(let K=0;K<n;K++){let W=_e(ne.get(K,A));ae(U,ye(W,F[K]))}let I=x.NTT.decode(Xt(U,pe));Z.push(Yt(I,j[A]))}ne.clean();let fe=G.create({dkLen:R}).update(M).update(Ee.encode(Z)).digest();for(let A of j)if(!(A.reduce((U,I)=>U+I,0)<=u))return!1;for(let A of H)if(Oe(A,s-ee))return!1;return qe(_,fe)}});return Object.freeze({info:Object.freeze({type:"ml-dsa"}),internal:Y,securityLevel:J,keygen:Y.keygen,lengths:Y.lengths,getPublicKey:Y.getPublicKey,sign:(i,T,a={})=>{a=Se(a);let y=Je(i,a.context),f=Y.sign(y,T,{extraEntropy:a.extraEntropy,externalMu:!1});return C(y),f},verify:(i,T,a,y={})=>(y=We(y),ie(i,void 0,"signature"),Y.verify(i,Je(T,y.context),a,{externalMu:!1})),prehash:(i)=>{et(i,J);let T=i;return Object.freeze({info:Object.freeze({type:"hashml-dsa"}),securityLevel:J,lengths:Y.lengths,keygen:Y.keygen,getPublicKey:Y.getPublicKey,sign:(a,y,f={})=>{f=Se(f);let l=tt(T,a,f.context),m=Y.sign(l,y,{extraEntropy:f.extraEntropy,externalMu:!1});return C(l),m},verify:(a,y,f,l={})=>(l=We(l),ie(a,void 0,"signature"),Y.verify(a,tt(T,y,l.context),f,{externalMu:!1}))})}})}var zt=(()=>Gt({...Dt[2],CRH_BYTES:64,TR_BYTES:64,C_TILDE_BYTES:32,XOF128:rt,XOF256:nt,securityLevel:128}))(),Vt=(()=>Gt({...Dt[3],CRH_BYTES:64,TR_BYTES:64,C_TILDE_BYTES:48,XOF128:rt,XOF256:nt,securityLevel:192}))();globalThis.MLDSA={ml_dsa44:zt,ml_dsa65:Vt};})();
 
 </script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const S = { get(k, d) { try { const v = localStorage.getItem('qv.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-            set(k, v) { try { localStorage.setItem('qv.' + k, JSON.stringify(v)); } catch {} } };
-let master = null, fee = null, net, pid, cur, nxt;
-const sol = l => (Number(l) / QV.LAMPORTS).toLocaleString(undefined, { maximumFractionDigits: 6 });
-const toLamports = s => { const v = String(s).trim(); if (!/^\d+(\.\d{1,9})?$/.test(v)) throw new Error('Enter an amount like 0.25'); const [a, b = ''] = v.split('.'); return BigInt(a) * 1000000000n + BigInt((b + '000000000').slice(0, 9)); };
-const ex = (kind, id) => `https://explorer.solana.com/${kind}/${id}?cluster=devnet`;
+            set(k, v) { try { localStorage.setItem('qv.' + k, JSON.stringify(v)); } catch {} },
+            del(k) { try { localStorage.removeItem('qv.' + k); } catch {} } };
+const MASKS = [
+  { id: 'vault', name: 'Vault', fixed: true },
+  { id: 'everyday', name: 'Everyday', fixed: true },
+  { id: 'hybrid', name: 'Hybrid lab', fixed: false, about: 'Ed25519 + ML-DSA-65 signatures side by side' },
+  { id: 'settings', name: 'Settings', fixed: true },
+];
+let hState = null;
+let master, fee, net, pid, cur, nxt, price = null, curAcc = null, pendingWords = null, tab = S.get('tab', 'vault');
+const LAM = 1000000000n;
+const sol = l => (Number(l) / 1e9).toLocaleString('en-ZA', { maximumFractionDigits: 4 });
+const zar = l => price == null ? 'R –' : 'R ' + (Number(l) / 1e9 * price).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const toLam = s => { const v = String(s).trim(); if (!/^\d+(\.\d{1,9})?$/.test(v)) throw new Error('Enter an amount like 0.25'); const [a, b = ''] = v.split('.'); return BigInt(a) * LAM + BigInt((b + '000000000').slice(0, 9)); };
+const ex = (k, id) => `https://explorer.solana.com/${k}/${id}?cluster=devnet`;
 function log(text, link) {
+  const box = $('log'); if (box.firstElementChild?.classList.contains('note')) box.textContent = '';
   const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString() + ' · ' + text;
   if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' view'; d.append(a); }
-  $('log').prepend(d); $('logCard').classList.remove('hide');
+  box.prepend(d);
 }
-const busy = (on) => document.querySelectorAll('main button').forEach(b => b.disabled = on);
+const busy = on => document.querySelectorAll('main button').forEach(b => { if (on) { b.dataset.was = b.disabled; b.disabled = true; } else { b.disabled = b.dataset.was === 'true'; } });
+const st = () => S.get('state.' + pid, { current: 0, signed: {}, spent: {} });
+const save = s => S.set('state.' + pid, s);
 
-// state per program: { current: n, signed: { n: {msgHex, kind, amount, to, refund} } }
-const stKey = () => 'state.' + pid;
-const st = () => S.get(stKey(), { current: 0, signed: {} });
-const save = s => S.set(stKey(), s);
+/* ---------- masks / tabs ---------- */
+function enabled() { const off = S.get('masksOff', []); return MASKS.filter(m => m.fixed || !off.includes(m.id)); }
+function renderTabs() {
+  const row = $('tabRow'); row.textContent = '';
+  for (const m of enabled()) { const b = document.createElement('button'); b.textContent = m.name; b.dataset.id = m.id; if (m.id === tab) b.setAttribute('aria-current', 'page'); b.onclick = () => show(m.id); row.append(b); }
+  const tg = $('maskToggles'); tg.textContent = '';
+  for (const m of MASKS.filter(m => !m.fixed)) {
+    const l = document.createElement('label'); l.style.cssText = 'display:flex;gap:10px;align-items:center;font-weight:400';
+    const c = document.createElement('input'); c.type = 'checkbox'; c.style.cssText = 'width:22px;min-height:22px'; c.checked = !S.get('masksOff', []).includes(m.id);
+    c.onchange = () => { const off = new Set(S.get('masksOff', [])); c.checked ? off.delete(m.id) : off.add(m.id); S.set('masksOff', [...off]); renderTabs(); };
+    const t = document.createElement('span'); t.textContent = `${m.name}: ${m.about}`; l.append(c, t); tg.append(l);
+  }
+}
+function show(id) { if (!enabled().some(m => m.id === id)) id = 'vault'; tab = id; S.set('tab', id);
+  document.querySelectorAll('.mask').forEach(s => s.classList.toggle('hide', s.dataset.mask !== id)); renderTabs(); window.scrollTo(0, 0); }
 
-async function confirm(sig) {
-  for (let i = 0; i < 40; i++) {
-    const s = await net.status(sig);
+/* ---------- chain ---------- */
+async function confirmSig(sig) {
+  for (let i = 0; i < 40; i++) { const s = await net.status(sig);
     if (s && s.err) throw new Error('Transaction failed: ' + JSON.stringify(s.err));
     if (s && (s.confirmationStatus === 'confirmed' || s.confirmationStatus === 'finalized')) return;
-    await new Promise(r => setTimeout(r, 1500));
-  }
+    await new Promise(r => setTimeout(r, 1500)); }
   throw new Error('Not confirmed after 60 s');
 }
 async function sendIxs(ixs, label) {
-  const { blockhash } = await net.blockhash();
-  const tx = await QV.buildTx(fee, ixs, blockhash);
-  const sig = await net.send(tx);
-  log(label + ' sent', ex('tx', sig)); await confirm(sig); log(label + ' confirmed'); return sig;
+  const { blockhash } = await net.blockhash(); const tx = await QV.buildTx(fee, ixs, blockhash);
+  const sig = await net.send(tx); log(label + ' sent', ex('tx', sig)); await confirmSig(sig); log(label + ' confirmed'); return sig;
 }
-
-function loadVaults() {
-  const s = st(); pid = $('pidIn').value.trim();
-  cur = QV.vaultFromMaster(master, s.current, pid); nxt = QV.vaultFromMaster(master, s.current + 1, pid);
-  $('vIdx').textContent = '#' + (s.current + 1); $('nextIdx').textContent = '#' + (s.current + 2);
-  $('vAddr').textContent = cur.addressB58; $('vLink').href = ex('address', cur.addressB58);
-  $('retryBox').classList.toggle('hide', !s.signed[s.current]);
+function setVaults(i) { cur = QV.vaultFromMaster(master, i, pid); nxt = QV.vaultFromMaster(master, i + 1, pid); }
+async function sync() {
+  const s = st();
+  try {
+    const found = await QV.scanVaults(net, master, pid);
+    if (found.index !== s.current) { if (found.index > s.current) log(`Vault chain found on-chain: now at vault #${found.index + 1}`); s.current = found.index; save(s); }
+    curAcc = found.account;
+  } catch (e) { log('Could not read the vault chain: ' + e.message); curAcc = null; }
+  setVaults(st().current); await refresh();
 }
 async function refresh() {
+  const s = st();
   try {
-    const [fb, acc] = await Promise.all([net.balance(fee.address), net.account(cur.addressB58)]);
-    $('feeBal').textContent = sol(fb);
-    const opened = acc && acc.owner === pid;
-    $('vBal').textContent = acc ? sol(acc.lamports) : '0';
-    $('vState').className = 'pill ' + (opened ? 'p-ok' : 'p-wait'); $('vState').textContent = opened ? 'Open' : (acc ? 'Funded but not opened by the program' : 'Not opened yet');
-    $('openBtn').classList.toggle('hide', !!opened);
-    return { fb, acc, opened };
+    const [fb, acc] = await Promise.all([net.balance(fee.address), net.account(cur.addressB58)]); curAcc = acc;
+    const open = acc && acc.owner === pid, vl = acc ? acc.lamports : 0;
+    $('vZar').textContent = zar(vl); $('vSol').textContent = sol(vl); $('eZar').textContent = zar(fb); $('eSol').textContent = sol(fb);
+    $('priceNote').textContent = price == null ? '' : `· at R ${price.toLocaleString('en-ZA', { maximumFractionDigits: 0 })}/SOL mainnet price; devnet SOL has no value`;
+    const chip = $('vChip'); chip.className = 'chip ' + (open ? 'ok' : 'wait');
+    chip.textContent = `Vault #${cur.index + 1} · ` + (s.signed[cur.index] ? 'signed, waiting to confirm' : open ? 'open · hash-key, signs once' : 'not opened yet');
+    $('rIdx').textContent = '#' + (cur.index + 1); $('nIdx').textContent = '#' + (cur.index + 2);
+    $('rOpen').classList.toggle('hide', !!open); $('rAddr').classList.toggle('hide', !open); $('rAddrTxt').textContent = cur.addressB58;
+    const rec = s.signed[cur.index]; $('retryBox').classList.toggle('hide', !rec);
+    if (rec) $('retryWhat').textContent = `${sol(BigInt(rec.amount))} SOL → ${rec.to.slice(0, 6)}…${rec.to.slice(-4)}`;
+    const items = []; for (let i = 0; i <= cur.index; i++) items.push(i);
+    const ul = $('chainList'); ul.textContent = '';
+    for (const i of items.slice(-6)) { const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = `Vault #${i + 1}`;
+      const b = document.createElement('span'); b.textContent = i < cur.index ? 'spent and closed' : (open ? 'current' : 'current, not opened'); if (i === cur.index) li.className = 'cur'; li.append(a, b); ul.append(li); }
   } catch (e) { log('Refresh failed: ' + e.message); }
 }
-async function checkProgram() {
-  try {
-    const a = await net.account(pid);
-    const okp = a && a.executable;
-    $('progStatus').className = 'pill ' + (okp ? 'p-ok' : 'p-bad'); $('progStatus').textContent = okp ? 'Program found on devnet' : 'Program not found';
-    $('progNote').textContent = okp ? '' : 'This program is not deployed on devnet. Deploy your own copy (see the README) and paste its ID here.';
-  } catch (e) { $('progStatus').textContent = 'Check failed'; $('progNote').textContent = e.message; }
-}
+async function loadPrice() { try { price = await QV.solPriceZar(); } catch { price = null; } await refresh(); }
+
+/* ---------- start ---------- */
 async function start() {
   fee = await QV.feePayerFromMaster(master);
-  for (const id of ['netCard', 'feeCard', 'vaultCard', 'spendCard']) $(id).classList.remove('hide');
-  $('noWallet').classList.add('hide'); $('haveWallet').classList.remove('hide');
-  $('backup').textContent = QV.hex(master); $('feeAddr').textContent = fee.address;
-  $('pidIn').value = S.get('pid', QV.DEFAULT_PROGRAM_ID); $('rpcIn').value = S.get('rpc', 'https://api.devnet.solana.com');
-  net = QV.rpc($('rpcIn').value.trim()); pid = $('pidIn').value.trim();
-  loadVaults(); await checkProgram(); await refresh();
+  pid = S.get('pid', QV.DEFAULT_PROGRAM_ID); net = QV.rpc(S.get('rpc', 'https://api.devnet.solana.com'));
+  $('rpcIn').value = S.get('rpc', 'https://api.devnet.solana.com'); $('pidIn').value = pid;
+  $('onboard').classList.add('hide'); $('tabs').classList.remove('hide');
+  $('eAddr').textContent = fee.address;
+  const wl = $('myWords'); wl.textContent = ''; for (const w of QV.masterToWords(master)) { const s = document.createElement('span'); s.textContent = w; wl.append(s); }
+  setVaults(st().current); show(tab); await sync(); loadPrice(); setInterval(loadPrice, 300000);
 }
-async function guarded(fn) { busy(true); try { await fn(); } catch (e) { log('Error: ' + (e.message || e)); } finally { busy(false); loadVaults(); await refresh(); } }
+function onboard() { $('onboard').classList.remove('hide'); }
+// buttons whose enabled state depends on app state, re-applied after every action
+const syncButtons = () => { $('hTamper').disabled = !hState; $('useNew').disabled = !$('wroteIt').checked; };
+async function guarded(fn) { busy(true); try { await fn(); } catch (e) { log('Error: ' + (e.message || e)); } finally { busy(false); syncButtons(); await refresh(); } }
 
-$('createBtn').onclick = () => { master = crypto.getRandomValues(new Uint8Array(32)); S.set('master', QV.hex(master)); start(); };
-$('restoreBtn').onclick = () => { try { const m = QV.unhex($('restoreIn').value); if (m.length !== 32) throw 0; master = m; S.set('master', QV.hex(m)); start(); } catch { $('restoreIn').setCustomValidity('Paste the 64-character backup'); $('restoreIn').reportValidity(); } };
-$('restoreIn').oninput = e => e.target.setCustomValidity('');
-$('copyBackup').onclick = () => navigator.clipboard.writeText(QV.hex(master)).then(() => log('Backup copied')).catch(() => {});
-$('copyKey').onclick = () => navigator.clipboard.writeText(fee.keypairJson()).then(() => log('Fee-payer key copied. Paste it only into the GitHub secret.')).catch(() => log('Copy failed'));
-$('copyFee').onclick = () => navigator.clipboard.writeText(fee.address).then(() => log('Address copied')).catch(() => {});
-let forgetArmed = false;
-$('forgetBtn').onclick = () => { if (!forgetArmed) { forgetArmed = true; $('forgetBtn').textContent = 'Tap again to remove'; setTimeout(() => { forgetArmed = false; $('forgetBtn').textContent = 'Remove wallet from this browser'; }, 4000); return; }
-  try { localStorage.removeItem('qv.master'); } catch {} location.reload(); };
-$('rpcIn').onchange = () => { S.set('rpc', $('rpcIn').value.trim()); net = QV.rpc($('rpcIn').value.trim()); refresh(); };
-$('pidIn').onchange = () => { S.set('pid', $('pidIn').value.trim()); loadVaults(); checkProgram(); refresh(); };
-$('checkBtn').onclick = checkProgram;
-$('refreshBtn').onclick = refresh;
-$('airdropBtn').onclick = () => guarded(async () => { const sig = await net.airdrop(fee.address, 1e9); log('Airdrop requested', ex('tx', sig)); await confirm(sig); log('Airdrop arrived'); });
+$('newBtn').onclick = () => { pendingWords = crypto.getRandomValues(new Uint8Array(32)); const l = $('newList'); l.textContent = '';
+  for (const w of QV.masterToWords(pendingWords)) { const s = document.createElement('span'); s.textContent = w; l.append(s); } $('newWords').classList.remove('hide'); };
+$('wroteIt').onchange = e => { $('useNew').disabled = !e.target.checked; };
+$('useNew').onclick = () => { master = pendingWords; S.set('master', QV.hex(master)); start(); };
+$('restoreBtn').onclick = () => { const t = $('restoreIn').value.trim();
+  try { master = /^[0-9a-fA-F]{64}$/.test(t) ? QV.unhex(t) : QV.wordsToMaster(t); S.set('master', QV.hex(master)); $('restoreMsg').textContent = ''; start(); }
+  catch (e) { $('restoreMsg').textContent = e.message; } };
+
+/* ---------- vault actions ---------- */
+const panes = { aReceive: 'pReceive', aSend: 'pSend', aAdd: 'pAdd' };
+for (const [b, p] of Object.entries(panes)) $(b).onclick = () => { const was = $(b).getAttribute('aria-pressed') === 'true';
+  for (const [b2, p2] of Object.entries(panes)) { $(b2).setAttribute('aria-pressed', 'false'); $(p2).classList.add('hide'); }
+  if (!was) { $(b).setAttribute('aria-pressed', 'true'); $(p).classList.remove('hide'); } };
+$('copyVault').onclick = () => navigator.clipboard.writeText(cur.addressB58).then(() => log('Vault address copied')).catch(() => {});
 $('openBtn').onclick = () => guarded(() => sendIxs([QV.ixOpenVault(pid, fee.address, cur)], `Open vault #${cur.index + 1}`));
-$('depBtn').onclick = () => guarded(async () => {
-  const r = await refresh(); if (!r || !r.opened) throw new Error('Open the vault before depositing');
-  await sendIxs([QV.ixTransfer(fee.address, cur.addressB58, toLamports($('depIn').value))], 'Deposit');
+$('amtIn').oninput = () => { try { $('amtZar').textContent = price == null ? '' : '≈ ' + zar(toLam($('amtIn').value)); } catch { $('amtZar').textContent = ''; } };
+$('toSelf').onclick = () => { $('toIn').value = fee.address; };
+$('addBtn').onclick = () => guarded(async () => {
+  const lam = toLam($('addIn').value), ixs = [];
+  if (!(curAcc && curAcc.owner === pid)) ixs.push(QV.ixOpenVault(pid, fee.address, cur));
+  ixs.push(QV.ixTransfer(fee.address, cur.addressB58, lam));
+  await sendIxs(ixs, `Add ${sol(lam)} SOL to vault #${cur.index + 1}`);
 });
-
 async function doSplit(rec) {
   const msg = QV.splitMessage(BigInt(rec.amount), rec.to, rec.refund);
   if (QV.hex(msg) !== rec.msgHex) throw new Error('Refusing: message changed');
   const { sig } = QV.wotsSign(cur.sk, msg);
   if (!QV.eqBytes(QV.merklize(QV.wotsRecover(sig, msg)), cur.root)) throw new Error('Self-check failed');
   await sendIxs([QV.ixComputeLimit(), QV.ixSplitVault(pid, cur, sig, BigInt(rec.amount), rec.to, rec.refund)], `Send from vault #${cur.index + 1}`);
-  const s = st(); s.current = cur.index + 1; save(s); log(`Vault #${cur.index + 1} closed; change is in vault #${cur.index + 2}`);
+  const s = st(); delete s.signed[cur.index]; s.spent[cur.index] = rec; s.current = cur.index + 1; save(s); setVaults(s.current);
+  log(`Vault #${cur.index} closed; change is in vault #${cur.index + 1}`);
 }
 $('sendBtn').onclick = () => guarded(async () => {
   const s = st(); if (s.signed[s.current]) throw new Error('This vault already signed. Use “Re-send the same payment”.');
-  const amount = toLamports($('amtIn').value), to = QV.b58encode(QV.pubkey($('toIn').value.trim()));
+  const amount = toLam($('amtIn').value), to = QV.b58encode(QV.pubkey($('toIn').value.trim()));
   if (to === cur.addressB58 || to === nxt.addressB58) throw new Error('Pick a recipient other than your vaults');
-  const r = await refresh(); if (!r || !r.opened) throw new Error('This vault is not open');
-  if (amount <= 0n || amount > BigInt(r.acc.lamports)) throw new Error('Amount must be above 0 and at most the vault balance');
-  const toBal = await net.balance(to), rent = BigInt(await net.rentExempt(0));
-  if (toBal === 0 && amount < rent) throw new Error(`A brand-new recipient needs at least ${sol(rent)} SOL`);
-  // 1. next vault must exist (program-owned) before it receives the change
+  const acc = await net.account(cur.addressB58); if (!(acc && acc.owner === pid)) throw new Error('This vault is not open');
+  if (amount <= 0n || amount > BigInt(acc.lamports)) throw new Error('Amount must be above 0 and at most the vault balance');
+  const [toBal, rent] = await Promise.all([net.balance(to), net.rentExempt(0)]);
+  if (toBal === 0 && amount < BigInt(rent)) throw new Error(`A brand-new recipient needs at least ${sol(rent)} SOL`);
   const nAcc = await net.account(nxt.addressB58);
   if (!nAcc) await sendIxs([QV.ixOpenVault(pid, fee.address, nxt)], `Open vault #${nxt.index + 1}`);
   else if (nAcc.owner !== pid) throw new Error('Next vault address is in use by someone else');
-  // 2. record the one message this vault will ever sign, THEN sign and send
-  const rec = { kind: 'split', amount: amount.toString(), to, refund: nxt.addressB58, msgHex: QV.hex(QV.splitMessage(amount, to, nxt.addressB58)) };
-  s.signed[s.current] = rec; save(s);
-  await doSplit(rec);
+  const rec = { amount: amount.toString(), to, refund: nxt.addressB58, msgHex: QV.hex(QV.splitMessage(amount, to, nxt.addressB58)) };
+  s.signed[s.current] = rec; save(s);              // record the ONE message this vault will ever sign, before signing
+  await doSplit(rec); $('amtIn').value = ''; $('amtZar').textContent = '';
 });
 $('retryBtn').onclick = () => guarded(async () => {
   const s = st(), rec = s.signed[s.current]; if (!rec) return;
   const acc = await net.account(cur.addressB58);
-  if (!acc) { s.current += 1; save(s); log('The earlier send had already gone through.'); return; }
+  if (!acc) { delete s.signed[s.current]; s.spent[s.current] = rec; s.current += 1; save(s); setVaults(s.current); log('That send had already gone through.'); return; }
   await doSplit(rec);
 });
 
+/* ---------- everyday ---------- */
+$('copyFee').onclick = () => navigator.clipboard.writeText(fee.address).then(() => log('Everyday address copied')).catch(() => {});
+$('airdropBtn').onclick = () => guarded(async () => { const sig = await net.airdrop(fee.address, 1e9); log('Airdrop requested', ex('tx', sig)); await confirmSig(sig); log('Airdrop arrived'); });
+$('eSend').onclick = () => guarded(async () => { const lam = toLam($('eAmt').value), to = QV.b58encode(QV.pubkey($('eTo').value.trim()));
+  await sendIxs([QV.ixTransfer(fee.address, to, lam)], `Everyday send ${sol(lam)} SOL`); });
+
+/* ---------- hybrid lab ---------- */
+function bars(rows) { const max = Math.max(...rows.map(r => r[1])); const box = $('hBars'); box.textContent = '';
+  for (const [name, n] of rows) { const d = document.createElement('div'); d.className = 'sz'; const a = document.createElement('span'); a.textContent = name;
+    const w = document.createElement('span'); const i = document.createElement('i'); i.style.width = Math.max(1, n / max * 100) + '%'; w.append(i);
+    const c = document.createElement('span'); c.textContent = n.toLocaleString() + ' B'; d.append(a, w, c); box.append(d); } }
+$('hSign').onclick = () => guarded(async () => {
+  const msg = QV.enc($('hMsg').value), kp = MLDSA.ml_dsa65.keygen(QV.mldsaSeed(master));
+  const t0 = performance.now(), pq = MLDSA.ml_dsa65.sign(msg, kp.secretKey), ed = await fee.sign(msg), ms = performance.now() - t0;
+  hState = { msg, kp, pq, ed }; await verifyHybrid(msg, `Both signatures valid · signed in ${ms.toFixed(0)} ms`);
+  bars([['Ed25519 sig', ed.length], ['ML-DSA-65 sig', pq.length], ['Winternitz sig', 896], ['ML-DSA-65 key', kp.publicKey.length]]);
+  $('hOut').classList.remove('hide'); $('hTamper').disabled = false;
+});
+async function verifyHybrid(msg, okText) {
+  const pqOk = MLDSA.ml_dsa65.verify(hState.pq, msg, hState.kp.publicKey);
+  const key = await crypto.subtle.importKey('raw', fee.publicKey, { name: 'Ed25519' }, false, ['verify']);
+  const edOk = await crypto.subtle.verify({ name: 'Ed25519' }, key, hState.ed, msg);
+  const v = $('hVerdict'); v.style.color = pqOk && edOk ? 'var(--ok)' : 'var(--red)';
+  v.textContent = pqOk && edOk ? okText : `Rejected · Ed25519 ${edOk ? 'valid' : 'invalid'}, ML-DSA-65 ${pqOk ? 'valid' : 'invalid'}`;
+}
+$('hTamper').onclick = () => guarded(async () => { if (!hState) return; const t = new Uint8Array(hState.msg); t[0] ^= 1; await verifyHybrid(t, ''); });
+
+/* ---------- settings ---------- */
+$('rpcIn').onchange = () => { S.set('rpc', $('rpcIn').value.trim()); net = QV.rpc($('rpcIn').value.trim()); sync(); };
+$('pidIn').onchange = () => { pid = $('pidIn').value.trim(); S.set('pid', pid); setVaults(st().current); sync(); };
+$('checkBtn').onclick = async () => { try { const a = await net.account(pid); $('progStatus').textContent = a && a.executable ? 'Program found on devnet' : 'Program not found'; } catch (e) { $('progStatus').textContent = e.message; } };
+$('copyKey').onclick = () => navigator.clipboard.writeText(fee.keypairJson()).then(() => log('Everyday key copied. Paste it only into the GitHub secret.')).catch(() => {});
+let armed = false;
+$('forgetBtn').onclick = () => { if (!armed) { armed = true; $('forgetBtn').textContent = 'Tap again: I have my 24 words'; setTimeout(() => { armed = false; $('forgetBtn').textContent = 'Remove wallet from this browser'; }, 5000); return; }
+  S.del('master'); location.reload(); };
+
 const saved = S.get('master', null);
-if (saved) { try { master = QV.unhex(saved); start(); } catch { } }
+if (saved) { try { master = QV.unhex(saved); start(); } catch { onboard(); } } else onboard();
 }
 </script>
 </body>

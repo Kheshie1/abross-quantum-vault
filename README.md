@@ -1,4 +1,19 @@
-# AbrossMask Quantum Vault — Phase 2 (devnet)
+# AbrossMask · Quantum Vault (devnet)
+
+**Open it:** https://kheshie1.github.io/abross-quantum-vault/
+
+AbrossMask v2 is an Africa-first, phone-first wallet. Its first mask is the **Quantum Vault**: savings sit at a Solana address derived from a hash-based one-time (Winternitz) key, so no elliptic-curve key guards them.
+
+- **24-word backup** (BIP-39 wordlist and checksum; the words encode the 32-byte master directly). Restores every vault key, the Everyday key and the ML-DSA key. Old 64-character backups still restore.
+- **Works on any device**: on load the app reads the vault chain from Solana, so a restored wallet finds its current vault by itself.
+- **Masks**: Vault, Everyday (ordinary Ed25519 wallet that pays fees), Hybrid lab (Ed25519 + ML-DSA-65, NIST FIPS 204), Settings. Optional masks can be switched off.
+- **ZAR balances** at the mainnet SOL price from CoinGecko (devnet SOL has no value).
+
+`classic.html` is the Phase 2 devnet page.
+
+---
+
+## Phase 2 notes
 
 A phone-first web wallet for the [Solana Winternitz Vault](https://github.com/deanmlittle/solana-winternitz-vault) program. Funds sit at a program address derived from a hash-based (Winternitz) public key, so no elliptic-curve key guards them.
 
@@ -8,10 +23,12 @@ A phone-first web wallet for the [Solana Winternitz Vault](https://github.com/de
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole app in one file (open it from GitHub Pages) |
+| `index.html` | AbrossMask v2, one file, built by `node build.js` from `index.src.html` + `bip39-en.js` + `qvault-core.js` + `mldsa.js` |
+| `mldsa.js` | ML-DSA-44/65 from [noble-post-quantum](https://github.com/paulmillr/noble-post-quantum) 2026-08 (MIT, see `LICENSE-noble-post-quantum`), bundled with Bun; passes the 50 NIST ACVP key-generation vectors |
+| `classic.html` | The Phase 2 page (`classic.src.html`) |
 | `qvault-core.js` | The crypto + Solana library, byte-compatible with `solana-winternitz` v0.1.1 |
 | `index.src.html` | App source; `index.html` = this with `qvault-core.js` pasted in |
-| `test.js` | `node test.js` — 45 checks |
+| `test.js` | `node test.js` — 70 checks |
 | `program/` | The vault program (Rust), plus `set_program_id.py` |
 | `.github/workflows/deploy-devnet.yml` | Builds and deploys the program to devnet |
 
