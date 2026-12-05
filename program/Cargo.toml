@@ -19,3 +19,8 @@ solana-winternitz = "0.1.1"
 [dev-dependencies]
 mollusk-svm = "0.0.13"
 solana-sdk = "2.1.0"
+
+# SBPF v3 needs syscalls called by hash; these two patched copies add that (see patches/*/src/lib.rs).
+[patch.crates-io]
+solana-nostd-sha256 = { path = "patches/solana-nostd-sha256" }
+solana-nostd-keccak = { path = "patches/solana-nostd-keccak" }
