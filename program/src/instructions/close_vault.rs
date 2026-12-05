@@ -4,19 +4,21 @@ use solana_winternitz::signature::WinternitzSignature;
 
 pub struct CloseVault {
     signature: WinternitzSignature,
+    nonce: [u8; 4],
     bump: [u8; 1],
 }
 
 impl CloseVault {
     pub fn deserialize(bytes: &[u8]) -> Result<Self, ProgramError> {
-        let data: [u8; core::mem::size_of::<WinternitzSignature>() + 1] = bytes
+        let data: [u8; core::mem::size_of::<WinternitzSignature>() + 5] = bytes
             .try_into()
             .map_err(|_| ProgramError::InvalidInstructionData)?;
 
-        let (signature_bytes, bump) = array_refs![&data, 896, 1];
+        let (signature_bytes, nonce, bump) = array_refs![&data, 896, 4, 1];
 
         Ok(Self {
             signature: WinternitzSignature::from(*signature_bytes),
+            nonce: *nonce,
             bump: *bump,
         })
     }
@@ -27,8 +29,14 @@ impl CloseVault {
             return Err(ProgramError::NotEnoughAccountKeys);
         };
 
+        // Message = refund key || nonce, with the WOTS+C fixed-sum check
+        let mut message = [0u8; 36];
+        message[..32].clone_from_slice(refund.key());
+        message[32..].clone_from_slice(&self.nonce);
+        crate::check_target_sum(&message)?;
+
         // Recover our pubkey hash from the signature
-        let hash = self.signature.recover_pubkey(refund.key()).merklize();
+        let hash = self.signature.recover_pubkey(&message).merklize();
 
         // Fast PDA equivalence check
         if solana_nostd_sha256::hashv(&[
