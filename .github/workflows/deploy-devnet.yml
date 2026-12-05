@@ -18,7 +18,7 @@ jobs:
       run:
         working-directory: program
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Check the deployer secret
         env:
@@ -35,7 +35,7 @@ jobs:
 
       - name: Install the Solana (Agave) tools
         run: |
-          sh -c "$(curl -sSfL https://release.anza.xyz/v2.1.21/install)"
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
 
       - name: Make a fresh program address and bake it into the code
@@ -45,15 +45,23 @@ jobs:
           echo "PROGRAM_ID=$PROGRAM_ID" >> "$GITHUB_ENV"
           python3 set_program_id.py "$PROGRAM_ID"
 
-      - name: Build
-        run: cargo build-sbf
+      - name: Build (SBPF v0, the format every cluster accepts)
+        run: |
+          cargo build-sbf --version
+          cargo build-sbf --arch v0
+          ls -l target/deploy/
+          # byte 48 of the ELF header = e_flags; 0 means SBPF v0
+          echo "e_flags: $(od -An -tu4 -j48 -N4 target/deploy/solana_winternitz_vault.so)"
 
       - name: Deploy to devnet (final, no upgrade key)
         run: |
           solana config set --url https://api.devnet.solana.com --keypair "$RUNNER_TEMP/deployer.json"
           echo "Deployer: $(solana address)  balance: $(solana balance)"
+          # get back SOL locked in buffers left by earlier failed attempts
+          solana program close --buffers --bypass-warning || true
+          solana-keygen new --no-bip39-passphrase --silent -o "$RUNNER_TEMP/buffer.json"
           solana program deploy target/deploy/solana_winternitz_vault.so \
-            --program-id "$RUNNER_TEMP/program.json" --final --use-rpc \
+            --program-id "$RUNNER_TEMP/program.json" --buffer "$RUNNER_TEMP/buffer.json" --final --use-rpc \
             --max-sign-attempts 50
           solana program show "$PROGRAM_ID"
 
@@ -72,4 +80,4 @@ jobs:
 
       - name: Clean up keys
         if: always()
-        run: rm -f "$RUNNER_TEMP/deployer.json" "$RUNNER_TEMP/program.json"
+        run: rm -f "$RUNNER_TEMP/deployer.json" "$RUNNER_TEMP/program.json" "$RUNNER_TEMP/buffer.json"
