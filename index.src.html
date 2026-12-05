@@ -231,7 +231,8 @@ function log(text, link) {
   box.prepend(d);
 }
 const busy = on => document.querySelectorAll('main button').forEach(b => { if (on) { b.dataset.was = b.disabled; b.disabled = true; } else { b.disabled = b.dataset.was === 'true'; } });
-const st = () => S.get('state.' + pid, { current: 0, signed: {}, spent: {} });
+// older saves (Phase 2 page) lack some fields: always fill them in
+const st = () => { const v = S.get('state.' + pid, {}) || {}; return { current: v.current | 0, signed: v.signed || {}, spent: v.spent || {} }; };
 const save = s => S.set('state.' + pid, s);
 
 /* ---------- masks / tabs ---------- */
@@ -267,7 +268,9 @@ async function sync() {
   const s = st();
   try {
     const found = await QV.scanVaults(net, master, pid);
-    if (found.index !== s.current) { if (found.index > s.current) log(`Vault chain found on-chain: now at vault #${found.index + 1}`); s.current = found.index; save(s); }
+    if (found.index !== s.current) { if (found.index > s.current) log(`Vault chain found on-chain: now at vault #${found.index + 1}`); s.current = found.index; }
+    for (const k of Object.keys(s.signed)) if (+k < s.current) { s.spent[k] = s.signed[k]; delete s.signed[k]; }   // those sends went through
+    save(s);
     curAcc = found.account;
   } catch (e) { log('Could not read the vault chain: ' + e.message); curAcc = null; }
   setVaults(st().current); await refresh();
