@@ -117,9 +117,10 @@ const chain = (x, n) => { for (let i = 0; i < n; i++) x = h28(x); return x; };
 
 /** Our own deterministic derivation so ONE backup restores every vault.
  *  (The reference crate uses random keys; the on-chain program doesn't care how keys are made.) */
-function deriveWotsPrivkey(master, index) {
-  const sk = [];
-  for (let i = 0; i < CHAINS; i++) sk.push(keccak256(cat(enc('abross-qvault/wots/v1'), master, u32le(index), new Uint8Array([i]))).slice(0, HASH_LENGTH));
+// v1 and v2 keys come from different domains, so no one-time key is ever used under both programs.
+function deriveWotsPrivkey(master, index, version = 1) {
+  const sk = [], dom = enc(`abross-qvault/wots/v${version}`);
+  for (let i = 0; i < CHAINS; i++) sk.push(keccak256(cat(dom, master, u32le(index), new Uint8Array([i]))).slice(0, HASH_LENGTH));
   return sk;
 }
 const wotsPubkey = sk => sk.map(x => chain(x, 256));
@@ -135,15 +136,44 @@ function merklize(pk) {
 const sigBytes = sig => cat(...sig); // 896 bytes
 
 /* ---------- program instructions ---------- */
-const DEFAULT_PROGRAM_ID = '3BJALk81QS64d2fokk3FBx4QQ2is6W5xANiyzPYghacm'; // our final (non-upgradeable) devnet deploy, SBPF v3
+const PROGRAM_V1 = '3BJALk81QS64d2fokk3FBx4QQ2is6W5xANiyzPYghacm'; // final devnet deploy, original scheme (no checksum)
+const PROGRAM_V2 = 'AAgtGYqhccHHz2uBLYogooUtuSwHvbReKJQaM4RfY9YJ'; // final devnet deploy, WOTS+C fixed digest sum
+const DEFAULT_PROGRAM_ID = PROGRAM_V2;
+const programVersion = pid => pid === PROGRAM_V1 ? 1 : 2;
 const ORIGINAL_PROGRAM_ID = 'wntrRTssxbf1rz9RPJ4xNBbpXxfsidQJT177NN3MXhB'; // Dean Little's, not on devnet
 const SYSTEM_PROGRAM = '11111111111111111111111111111111';
 const LAMPORTS = 1e9;
 
-function vaultFromMaster(master, index, programId = DEFAULT_PROGRAM_ID) {
-  const sk = deriveWotsPrivkey(master, index), pk = wotsPubkey(sk), root = merklize(pk);
+function vaultFromMaster(master, index, programId = DEFAULT_PROGRAM_ID, version = 1) {
+  const sk = deriveWotsPrivkey(master, index, version), pk = wotsPubkey(sk), root = merklize(pk);
   const { address, bump } = findProgramAddress([root], programId);
-  return { index, sk, root, bump, address, addressB58: b58encode(address) };
+  return { index, version, sk, root, bump, address, addressB58: b58encode(address) };
+}
+
+/* ---------- v2: WOTS+C fixed digest sum ---------- */
+const TARGET_SUM = 4080;
+const digestSum = m => keccak256(m).reduce((a, b) => a + b, 0);
+/** Append the first 4-byte counter that makes the digest bytes sum to TARGET_SUM (~1,000 tries). */
+function grind(base) {
+  for (let n = 0; n < 1 << 24; n++) { const m = cat(base, u32le(n)); if (digestSum(m) === TARGET_SUM) return { message: m, nonce: n }; }
+  throw new Error('no counter found');
+}
+const splitMessageV2 = (lamports, split, refund) => grind(splitMessage(lamports, split, refund)); // 76 bytes
+const closeMessageV2 = refund => grind(closeMessage(refund));                                    // 36 bytes
+/** What the v2 program checks, mirrored for tests and self-checks. */
+const verifyV2 = (sig, message, root) => digestSum(message) === TARGET_SUM && eqBytes(merklize(wotsRecover(sig, message)), root);
+function ixSplitVaultV2(programId, vault, sig, lamports, split, refund, nonce) {
+  return { programId: pubkey(programId), keys: [
+      { pubkey: vault.address, isSigner: false, isWritable: true },
+      { pubkey: pubkey(split), isSigner: false, isWritable: true },
+      { pubkey: pubkey(refund), isSigner: false, isWritable: true }],
+    data: cat(new Uint8Array([1]), sigBytes(sig), u64le(lamports), u32le(nonce), new Uint8Array([vault.bump])) };
+}
+function ixCloseVaultV2(programId, vault, sig, refund, nonce) {
+  return { programId: pubkey(programId), keys: [
+      { pubkey: vault.address, isSigner: false, isWritable: true },
+      { pubkey: pubkey(refund), isSigner: false, isWritable: true }],
+    data: cat(new Uint8Array([2]), sigBytes(sig), u32le(nonce), new Uint8Array([vault.bump])) };
 }
 const splitMessage = (lamports, split, refund) => cat(u64le(lamports), pubkey(split), pubkey(refund)); // 72 bytes
 const closeMessage = refund => pubkey(refund).slice(); // 32 bytes
@@ -237,9 +267,9 @@ function wordsToMaster(text) {
 const mldsaSeed = master => keccak256(cat(enc('abross-qvault/ml-dsa-65/v1'), master));
 
 /* ---------- where is my current vault? (works on any device, from the chain alone) ---------- */
-async function scanVaults(net, master, programId, max = 64) {
+async function scanVaults(net, master, programId, max = 64, version = 1) {
   for (let i = 0; i < max; i++) {
-    const v = vaultFromMaster(master, i, programId), acc = await net.account(v.addressB58);
+    const v = vaultFromMaster(master, i, programId, version), acc = await net.account(v.addressB58);
     if (acc && acc.owner === programId) return { index: i, vault: v, account: acc };
     if (acc) throw new Error(`Vault #${i + 1} address holds an account not owned by the vault program`);
     const hist = await net.call('getSignaturesForAddress', [v.addressB58, { limit: 1 }]);
@@ -271,9 +301,9 @@ function rpc(url) {
   };
 }
 
-const api = { enc, cat, hex, unhex, u64le, eqBytes, keccak256, sha3_256, sha256, b58encode, b58decode, pubkey, isOnCurve, findProgramAddress,
+const api = { enc, cat, hex, unhex, u64le, u32le, eqBytes, keccak256, sha3_256, sha256, b58encode, b58decode, pubkey, isOnCurve, findProgramAddress,
   HASH_LENGTH, CHAINS, deriveWotsPrivkey, wotsPubkey, wotsSign, wotsRecover, merklize, sigBytes, chain,
-  DEFAULT_PROGRAM_ID, ORIGINAL_PROGRAM_ID, SYSTEM_PROGRAM, LAMPORTS, vaultFromMaster, splitMessage, closeMessage,
-  masterToWords, wordsToMaster, mldsaSeed, scanVaults, solPriceZar, ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, ixComputeLimit, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
+  DEFAULT_PROGRAM_ID, ORIGINAL_PROGRAM_ID, PROGRAM_V1, PROGRAM_V2, programVersion, SYSTEM_PROGRAM, LAMPORTS, vaultFromMaster, splitMessage, closeMessage,
+  TARGET_SUM, digestSum, grind, splitMessageV2, closeMessageV2, verifyV2, ixSplitVaultV2, ixCloseVaultV2, masterToWords, wordsToMaster, mldsaSeed, scanVaults, solPriceZar, ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, ixComputeLimit, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.QV = api;
 })(typeof window !== 'undefined' ? window : globalThis);

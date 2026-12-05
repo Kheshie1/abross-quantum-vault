@@ -64,6 +64,25 @@ for (let i = 0; i < 20; i++) { const m = nc.randomBytes(32); ok(QV.eqBytes(QV.wo
 const ws = QV.masterToWords(master); const bad = [...ws]; bad[3] = bad[3] === 'zoo' ? 'zone' : 'zoo';
 let threw = false; try { QV.wordsToMaster(bad.join(' ')); } catch { threw = true; } ok(threw, 'checksum catches typo');
 
+// 5c. v2 (WOTS+C): fixed sum, the one-signature forgery no longer works, sizes
+{
+  const v2 = QV.vaultFromMaster(master, 0, QV.DEFAULT_PROGRAM_ID, 2);
+  ok(!QV.eqBytes(v2.root, v0.root), 'v2 keys differ from v1');
+  const dst = QV.b58encode(nc.randomBytes(32)), v2n = QV.vaultFromMaster(master, 1, QV.DEFAULT_PROGRAM_ID, 2);
+  const t0 = Date.now(), g = QV.splitMessageV2(5000n, dst, v2n.address), gms = Date.now() - t0;
+  ok(g.message.length === 76 && QV.digestSum(g.message) === QV.TARGET_SUM, 'grind hits target sum');
+  ok(QV.eqBytes(QV.splitMessageV2(5000n, dst, v2n.address).message, g.message), 'grind deterministic (safe re-send)');
+  const { sig: s2 } = QV.wotsSign(v2.sk, g.message);
+  ok(QV.verifyV2(s2, g.message, v2.root), 'v2 verifies');
+  // the v1 attack needs a message whose digest bytes are all <= the signed ones (2^45 work to find).
+  // Under v2, any such digest other than the original sums to less than 4080, so the program rejects it.
+  const d0 = QV.keccak256(g.message); let below = 0;
+  for (let t = 0; t < 10000; t++) { const d = d0.map(b => b - Math.floor(Math.random() * (b + 1) * (Math.random() < 0.1)));
+    if (d.some((b, i) => b !== d0[i])) { const sum = d.reduce((x, y) => x + y, 0); if (sum < QV.TARGET_SUM) below++; } else below++; }
+  ok(below === 10000, 'every lowered digest misses the target sum');
+  console.log(`v2 grind ${gms} ms`);
+}
+
 // 6. Instruction + tx sizes
 (async () => {
   const fp = await QV.feePayerFromMaster(master);
@@ -73,6 +92,9 @@ let threw = false; try { QV.wordsToMaster(bad.join(' ')); } catch { threw = true
   const closeSig = QV.wotsSign(v0.sk, QV.closeMessage(fp.address)).sig;
   const close = await QV.buildTx(fp, [QV.ixComputeLimit(), QV.ixCloseVault(QV.DEFAULT_PROGRAM_ID, v0, closeSig, fp.address)], bh);
   ok(split.length <= QV.TX_LIMIT, 'split fits ' + split.length);
+  { const v2 = QV.vaultFromMaster(master, 0, QV.DEFAULT_PROGRAM_ID, 2), g = QV.splitMessageV2(1337n, dest, v1.address);
+    const tx2 = await QV.buildTx(fp, [QV.ixComputeLimit(), QV.ixSplitVaultV2(QV.DEFAULT_PROGRAM_ID, v2, QV.wotsSign(v2.sk, g.message).sig, 1337n, dest, v1.address, g.nonce)], bh);
+    ok(tx2.length <= QV.TX_LIMIT, 'v2 split fits ' + tx2.length); console.log('v2 split tx', tx2.length, 'B'); }
   // fee payer signature verifies with Node's own Ed25519
   const pubDer = cat(QV.unhex('302a300506032b6570032100'), fp.publicKey);
   const key = nc.createPublicKey({ key: Buffer.from(pubDer), format: 'der', type: 'spki' });

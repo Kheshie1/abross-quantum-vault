@@ -87,6 +87,13 @@ a{color:var(--indigo)}.hide{display:none!important}
     </div>
   </div>
 
+  <div class="card hide" id="upgradeBox" style="border-color:var(--gold)">
+    <h3>Upgrade your vault</h3>
+    <p style="margin-top:0">Your savings (<b id="upAmt"></b>) sit in old vault #<span id="upIdx"></span>, under the first vault program. The upgraded program closes the one-signature forgery gap. One tap moves everything into your new vault.</p>
+    <button class="gold" id="upgradeBtn">Move to the upgraded vault</button>
+    <p class="note">The old vault signs once to do this. Network fees come from your Everyday wallet.</p>
+  </div>
+
   <div class="card hide" id="pReceive">
     <h3>Receive into vault <span id="rIdx"></span></h3>
     <div id="rOpen" class="hide"><p class="note" style="margin-top:0">This vault isn't open on-chain yet. Open it before anyone sends to it, or the funds can't be used by the vault.</p><button id="openBtn">Open vault</button></div>
@@ -182,7 +189,7 @@ a{color:var(--indigo)}.hide{display:none!important}
   </div>
   <div class="card">
     <h2>About</h2>
-    <p class="note" style="margin-top:0">Open source (MIT): <a href="https://github.com/Kheshie1/abross-quantum-vault" target="_blank" rel="noopener">Kheshie1/abross-quantum-vault</a>. Vault program by Dean Little, deployed final with no upgrade key. ML-DSA by Paul Miller's noble-post-quantum. Not audited. <a href="classic.html">Classic devnet page</a>.</p>
+    <p class="note" style="margin-top:0">Open source (MIT): <a href="https://github.com/Kheshie1/abross-quantum-vault" target="_blank" rel="noopener">Kheshie1/abross-quantum-vault</a>. Vault program by Dean Little, with a WOTS+C fixed-sum check added (v2); deployed final with no upgrade key. ML-DSA by Paul Miller's noble-post-quantum. Not audited. <a href="classic.html">Classic devnet page</a>.</p>
     <div class="row"><button class="bad" id="forgetBtn">Remove wallet from this browser</button></div>
   </div>
 </section>
@@ -321,9 +328,10 @@ const chain = (x, n) => { for (let i = 0; i < n; i++) x = h28(x); return x; };
 
 /** Our own deterministic derivation so ONE backup restores every vault.
  *  (The reference crate uses random keys; the on-chain program doesn't care how keys are made.) */
-function deriveWotsPrivkey(master, index) {
-  const sk = [];
-  for (let i = 0; i < CHAINS; i++) sk.push(keccak256(cat(enc('abross-qvault/wots/v1'), master, u32le(index), new Uint8Array([i]))).slice(0, HASH_LENGTH));
+// v1 and v2 keys come from different domains, so no one-time key is ever used under both programs.
+function deriveWotsPrivkey(master, index, version = 1) {
+  const sk = [], dom = enc(`abross-qvault/wots/v${version}`);
+  for (let i = 0; i < CHAINS; i++) sk.push(keccak256(cat(dom, master, u32le(index), new Uint8Array([i]))).slice(0, HASH_LENGTH));
   return sk;
 }
 const wotsPubkey = sk => sk.map(x => chain(x, 256));
@@ -339,15 +347,44 @@ function merklize(pk) {
 const sigBytes = sig => cat(...sig); // 896 bytes
 
 /* ---------- program instructions ---------- */
-const DEFAULT_PROGRAM_ID = '3BJALk81QS64d2fokk3FBx4QQ2is6W5xANiyzPYghacm'; // our final (non-upgradeable) devnet deploy, SBPF v3
+const PROGRAM_V1 = '3BJALk81QS64d2fokk3FBx4QQ2is6W5xANiyzPYghacm'; // final devnet deploy, original scheme (no checksum)
+const PROGRAM_V2 = 'AAgtGYqhccHHz2uBLYogooUtuSwHvbReKJQaM4RfY9YJ'; // final devnet deploy, WOTS+C fixed digest sum
+const DEFAULT_PROGRAM_ID = PROGRAM_V2;
+const programVersion = pid => pid === PROGRAM_V1 ? 1 : 2;
 const ORIGINAL_PROGRAM_ID = 'wntrRTssxbf1rz9RPJ4xNBbpXxfsidQJT177NN3MXhB'; // Dean Little's, not on devnet
 const SYSTEM_PROGRAM = '11111111111111111111111111111111';
 const LAMPORTS = 1e9;
 
-function vaultFromMaster(master, index, programId = DEFAULT_PROGRAM_ID) {
-  const sk = deriveWotsPrivkey(master, index), pk = wotsPubkey(sk), root = merklize(pk);
+function vaultFromMaster(master, index, programId = DEFAULT_PROGRAM_ID, version = 1) {
+  const sk = deriveWotsPrivkey(master, index, version), pk = wotsPubkey(sk), root = merklize(pk);
   const { address, bump } = findProgramAddress([root], programId);
-  return { index, sk, root, bump, address, addressB58: b58encode(address) };
+  return { index, version, sk, root, bump, address, addressB58: b58encode(address) };
+}
+
+/* ---------- v2: WOTS+C fixed digest sum ---------- */
+const TARGET_SUM = 4080;
+const digestSum = m => keccak256(m).reduce((a, b) => a + b, 0);
+/** Append the first 4-byte counter that makes the digest bytes sum to TARGET_SUM (~1,000 tries). */
+function grind(base) {
+  for (let n = 0; n < 1 << 24; n++) { const m = cat(base, u32le(n)); if (digestSum(m) === TARGET_SUM) return { message: m, nonce: n }; }
+  throw new Error('no counter found');
+}
+const splitMessageV2 = (lamports, split, refund) => grind(splitMessage(lamports, split, refund)); // 76 bytes
+const closeMessageV2 = refund => grind(closeMessage(refund));                                    // 36 bytes
+/** What the v2 program checks, mirrored for tests and self-checks. */
+const verifyV2 = (sig, message, root) => digestSum(message) === TARGET_SUM && eqBytes(merklize(wotsRecover(sig, message)), root);
+function ixSplitVaultV2(programId, vault, sig, lamports, split, refund, nonce) {
+  return { programId: pubkey(programId), keys: [
+      { pubkey: vault.address, isSigner: false, isWritable: true },
+      { pubkey: pubkey(split), isSigner: false, isWritable: true },
+      { pubkey: pubkey(refund), isSigner: false, isWritable: true }],
+    data: cat(new Uint8Array([1]), sigBytes(sig), u64le(lamports), u32le(nonce), new Uint8Array([vault.bump])) };
+}
+function ixCloseVaultV2(programId, vault, sig, refund, nonce) {
+  return { programId: pubkey(programId), keys: [
+      { pubkey: vault.address, isSigner: false, isWritable: true },
+      { pubkey: pubkey(refund), isSigner: false, isWritable: true }],
+    data: cat(new Uint8Array([2]), sigBytes(sig), u32le(nonce), new Uint8Array([vault.bump])) };
 }
 const splitMessage = (lamports, split, refund) => cat(u64le(lamports), pubkey(split), pubkey(refund)); // 72 bytes
 const closeMessage = refund => pubkey(refund).slice(); // 32 bytes
@@ -441,9 +478,9 @@ function wordsToMaster(text) {
 const mldsaSeed = master => keccak256(cat(enc('abross-qvault/ml-dsa-65/v1'), master));
 
 /* ---------- where is my current vault? (works on any device, from the chain alone) ---------- */
-async function scanVaults(net, master, programId, max = 64) {
+async function scanVaults(net, master, programId, max = 64, version = 1) {
   for (let i = 0; i < max; i++) {
-    const v = vaultFromMaster(master, i, programId), acc = await net.account(v.addressB58);
+    const v = vaultFromMaster(master, i, programId, version), acc = await net.account(v.addressB58);
     if (acc && acc.owner === programId) return { index: i, vault: v, account: acc };
     if (acc) throw new Error(`Vault #${i + 1} address holds an account not owned by the vault program`);
     const hist = await net.call('getSignaturesForAddress', [v.addressB58, { limit: 1 }]);
@@ -475,10 +512,10 @@ function rpc(url) {
   };
 }
 
-const api = { enc, cat, hex, unhex, u64le, eqBytes, keccak256, sha3_256, sha256, b58encode, b58decode, pubkey, isOnCurve, findProgramAddress,
+const api = { enc, cat, hex, unhex, u64le, u32le, eqBytes, keccak256, sha3_256, sha256, b58encode, b58decode, pubkey, isOnCurve, findProgramAddress,
   HASH_LENGTH, CHAINS, deriveWotsPrivkey, wotsPubkey, wotsSign, wotsRecover, merklize, sigBytes, chain,
-  DEFAULT_PROGRAM_ID, ORIGINAL_PROGRAM_ID, SYSTEM_PROGRAM, LAMPORTS, vaultFromMaster, splitMessage, closeMessage,
-  masterToWords, wordsToMaster, mldsaSeed, scanVaults, solPriceZar, ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, ixComputeLimit, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
+  DEFAULT_PROGRAM_ID, ORIGINAL_PROGRAM_ID, PROGRAM_V1, PROGRAM_V2, programVersion, SYSTEM_PROGRAM, LAMPORTS, vaultFromMaster, splitMessage, closeMessage,
+  TARGET_SUM, digestSum, grind, splitMessageV2, closeMessageV2, verifyV2, ixSplitVaultV2, ixCloseVaultV2, masterToWords, wordsToMaster, mldsaSeed, scanVaults, solPriceZar, ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, ixComputeLimit, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.QV = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -500,6 +537,7 @@ const MASKS = [
   { id: 'settings', name: 'Settings', fixed: true },
 ];
 let hState = null;
+let VER = 2;
 let master, fee, net, pid, cur, nxt, price = null, curAcc = null, pendingWords = null, tab = S.get('tab', 'vault');
 const LAM = 1000000000n;
 const sol = l => (Number(l) / 1e9).toLocaleString('en-ZA', { maximumFractionDigits: 4 });
@@ -545,11 +583,11 @@ async function sendIxs(ixs, label) {
   const { blockhash } = await net.blockhash(); const tx = await QV.buildTx(fee, ixs, blockhash);
   const sig = await net.send(tx); log(label + ' sent', ex('tx', sig)); await confirmSig(sig); log(label + ' confirmed'); return sig;
 }
-function setVaults(i) { cur = QV.vaultFromMaster(master, i, pid); nxt = QV.vaultFromMaster(master, i + 1, pid); }
+function setVaults(i) { VER = QV.programVersion(pid); cur = QV.vaultFromMaster(master, i, pid, VER); nxt = QV.vaultFromMaster(master, i + 1, pid, VER); }
 async function sync() {
   const s = st();
   try {
-    const found = await QV.scanVaults(net, master, pid);
+    const found = await QV.scanVaults(net, master, pid, 64, QV.programVersion(pid));
     if (found.index !== s.current) { if (found.index > s.current) log(`Vault chain found on-chain: now at vault #${found.index + 1}`); s.current = found.index; }
     for (const k of Object.keys(s.signed)) if (+k < s.current) { s.spent[k] = s.signed[k]; delete s.signed[k]; }   // those sends went through
     save(s);
@@ -576,17 +614,49 @@ async function refresh() {
       const b = document.createElement('span'); b.textContent = i < cur.index ? 'spent and closed' : (open ? 'current' : 'current, not opened'); if (i === cur.index) li.className = 'cur'; li.append(a, b); ul.append(li); }
   } catch (e) { log('Refresh failed: ' + e.message); }
 }
+/* ---------- upgrade from the v1 program ---------- */
+let old = null;   // { vault, account, st }
+async function checkUpgrade() {
+  old = null; $('upgradeBox').classList.add('hide');
+  if (QV.programVersion(pid) !== 2) return;
+  try {
+    const f = await QV.scanVaults(net, master, QV.PROGRAM_V1, 64, 1);
+    if (f.account && f.account.lamports > 0) {
+      old = f; $('upAmt').textContent = sol(f.account.lamports) + ' SOL'; $('upIdx').textContent = f.index + 1; $('upgradeBox').classList.remove('hide');
+    }
+  } catch (e) { log('Could not check the old vault: ' + e.message); }
+}
+$('upgradeBtn').onclick = () => guarded(async () => {
+  if (!old) return;
+  const P1 = QV.PROGRAM_V1, key = 'state.' + P1, s1 = Object.assign({ current: 0, signed: {}, spent: {} }, S.get(key, {}));
+  s1.signed = s1.signed || {}; s1.spent = s1.spent || {};
+  const ov = old.vault, acc = await net.account(ov.addressB58);
+  if (!(acc && acc.owner === P1)) { log('Old vault already moved.'); await checkUpgrade(); return; }
+  if (!(curAcc && curAcc.owner === pid)) await sendIxs([QV.ixOpenVault(pid, fee.address, cur)], `Open new vault #${cur.index + 1}`);
+  let rec = s1.signed[ov.index];
+  if (!rec) {   // record the old vault's one and only message before signing: everything to the new vault
+    const amt = BigInt(acc.lamports);
+    rec = { amount: amt.toString(), to: cur.addressB58, refund: fee.address, msgHex: QV.hex(QV.splitMessage(amt, cur.addressB58, fee.address)) };
+    s1.signed[ov.index] = rec; S.set(key, s1);
+  }
+  const msg = QV.unhex(rec.msgHex), { sig } = QV.wotsSign(ov.sk, msg);
+  if (!QV.eqBytes(QV.merklize(QV.wotsRecover(sig, msg)), ov.root)) throw new Error('Self-check failed');
+  await sendIxs([QV.ixComputeLimit(), QV.ixSplitVault(P1, ov, sig, BigInt(rec.amount), rec.to, rec.refund)], `Move old vault #${ov.index + 1} to new vault #${cur.index + 1}`);
+  delete s1.signed[ov.index]; s1.spent[ov.index] = rec; s1.current = ov.index + 1; S.set(key, s1);
+  log('Upgrade done: your savings are in the WOTS+C vault.'); await checkUpgrade();
+});
+
 async function loadPrice() { try { price = await QV.solPriceZar(); } catch { price = null; } await refresh(); }
 
 /* ---------- start ---------- */
 async function start() {
   fee = await QV.feePayerFromMaster(master);
-  pid = S.get('pid', QV.DEFAULT_PROGRAM_ID); net = QV.rpc(S.get('rpc', 'https://api.devnet.solana.com'));
+  pid = S.get('pid', QV.DEFAULT_PROGRAM_ID); if (pid === QV.PROGRAM_V1) { pid = QV.PROGRAM_V2; S.set('pid', pid); } net = QV.rpc(S.get('rpc', 'https://api.devnet.solana.com'));
   $('rpcIn').value = S.get('rpc', 'https://api.devnet.solana.com'); $('pidIn').value = pid;
   $('onboard').classList.add('hide'); $('tabs').classList.remove('hide');
   $('eAddr').textContent = fee.address;
   const wl = $('myWords'); wl.textContent = ''; for (const w of QV.masterToWords(master)) { const s = document.createElement('span'); s.textContent = w; wl.append(s); }
-  setVaults(st().current); show(tab); await sync(); loadPrice(); setInterval(loadPrice, 300000);
+  setVaults(st().current); show(tab); await sync(); checkUpgrade(); loadPrice(); setInterval(loadPrice, 300000);
 }
 function onboard() { $('onboard').classList.remove('hide'); }
 // buttons whose enabled state depends on app state, re-applied after every action
@@ -616,12 +686,21 @@ $('addBtn').onclick = () => guarded(async () => {
   ixs.push(QV.ixTransfer(fee.address, cur.addressB58, lam));
   await sendIxs(ixs, `Add ${sol(lam)} SOL to vault #${cur.index + 1}`);
 });
+// the one message a vault will ever sign (v2 adds the WOTS+C counter)
+function makeRec(amount, to, refund) {
+  if (VER === 1) return { amount: amount.toString(), to, refund, msgHex: QV.hex(QV.splitMessage(amount, to, refund)) };
+  const g = QV.splitMessageV2(amount, to, refund);
+  return { amount: amount.toString(), to, refund, nonce: g.nonce, msgHex: QV.hex(g.message) };
+}
 async function doSplit(rec) {
-  const msg = QV.splitMessage(BigInt(rec.amount), rec.to, rec.refund);
-  if (QV.hex(msg) !== rec.msgHex) throw new Error('Refusing: message changed');
+  const msg = QV.unhex(rec.msgHex), amt = BigInt(rec.amount);
+  const expect = VER === 1 ? QV.splitMessage(amt, rec.to, rec.refund) : QV.cat(QV.splitMessage(amt, rec.to, rec.refund), QV.u32le(rec.nonce));
+  if (!QV.eqBytes(expect, msg)) throw new Error('Refusing: message changed');
   const { sig } = QV.wotsSign(cur.sk, msg);
-  if (!QV.eqBytes(QV.merklize(QV.wotsRecover(sig, msg)), cur.root)) throw new Error('Self-check failed');
-  await sendIxs([QV.ixComputeLimit(), QV.ixSplitVault(pid, cur, sig, BigInt(rec.amount), rec.to, rec.refund)], `Send from vault #${cur.index + 1}`);
+  const good = VER === 1 ? QV.eqBytes(QV.merklize(QV.wotsRecover(sig, msg)), cur.root) : QV.verifyV2(sig, msg, cur.root);
+  if (!good) throw new Error('Self-check failed');
+  const ix = VER === 1 ? QV.ixSplitVault(pid, cur, sig, amt, rec.to, rec.refund) : QV.ixSplitVaultV2(pid, cur, sig, amt, rec.to, rec.refund, rec.nonce);
+  await sendIxs([QV.ixComputeLimit(), ix], `Send from vault #${cur.index + 1}`);
   const s = st(); delete s.signed[cur.index]; s.spent[cur.index] = rec; s.current = cur.index + 1; save(s); setVaults(s.current);
   log(`Vault #${cur.index} closed; change is in vault #${cur.index + 1}`);
 }
@@ -636,7 +715,7 @@ $('sendBtn').onclick = () => guarded(async () => {
   const nAcc = await net.account(nxt.addressB58);
   if (!nAcc) await sendIxs([QV.ixOpenVault(pid, fee.address, nxt)], `Open vault #${nxt.index + 1}`);
   else if (nAcc.owner !== pid) throw new Error('Next vault address is in use by someone else');
-  const rec = { amount: amount.toString(), to, refund: nxt.addressB58, msgHex: QV.hex(QV.splitMessage(amount, to, nxt.addressB58)) };
+  const rec = makeRec(amount, to, nxt.addressB58);
   s.signed[s.current] = rec; save(s);              // record the ONE message this vault will ever sign, before signing
   await doSplit(rec); $('amtIn').value = ''; $('amtZar').textContent = '';
 });
@@ -676,7 +755,7 @@ $('hTamper').onclick = () => guarded(async () => { if (!hState) return; const t 
 
 /* ---------- settings ---------- */
 $('rpcIn').onchange = () => { S.set('rpc', $('rpcIn').value.trim()); net = QV.rpc($('rpcIn').value.trim()); sync(); };
-$('pidIn').onchange = () => { pid = $('pidIn').value.trim(); S.set('pid', pid); setVaults(st().current); sync(); };
+$('pidIn').onchange = () => { pid = $('pidIn').value.trim(); S.set('pid', pid); setVaults(st().current); sync().then(checkUpgrade); };
 $('checkBtn').onclick = async () => { try { const a = await net.account(pid); $('progStatus').textContent = a && a.executable ? 'Program found on devnet' : 'Program not found'; } catch (e) { $('progStatus').textContent = e.message; } };
 $('copyKey').onclick = () => navigator.clipboard.writeText(fee.keypairJson()).then(() => log('Everyday key copied. Paste it only into the GitHub secret.')).catch(() => {});
 let armed = false;

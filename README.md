@@ -7,6 +7,7 @@ AbrossMask v2 is an Africa-first, phone-first wallet. Its first mask is the **Qu
 - **24-word backup** (BIP-39 wordlist and checksum; the words encode the 32-byte master directly). Restores every vault key, the Everyday key and the ML-DSA key. Old 64-character backups still restore.
 - **Works on any device**: on load the app reads the vault chain from Solana, so a restored wallet finds its current vault by itself.
 - **Masks**: Vault, Everyday (ordinary Ed25519 wallet that pays fees), Hybrid lab (Ed25519 + ML-DSA-65, NIST FIPS 204), Settings. Optional masks can be switched off.
+- **Vault program v2 (WOTS+C)**: every split/close message carries a 4-byte counter, and the program only accepts messages whose Keccak digest bytes sum to exactly 4,080. That closes the one-leaked-signature forgery in the original scheme at a cost of 4 bytes and ~1,000 hashes when signing. v2 keys use their own derivation, so no key is shared with v1. Old v1 vaults get a one-tap **Upgrade** card.
 - **ZAR balances** at the mainnet SOL price from CoinGecko (devnet SOL has no value).
 
 `classic.html` is the Phase 2 devnet page.
@@ -28,7 +29,7 @@ A phone-first web wallet for the [Solana Winternitz Vault](https://github.com/de
 | `classic.html` | The Phase 2 page (`classic.src.html`) |
 | `qvault-core.js` | The crypto + Solana library, byte-compatible with `solana-winternitz` v0.1.1 |
 | `index.src.html` | App source; `index.html` = this with `qvault-core.js` pasted in |
-| `test.js` | `node test.js` — 70 checks |
+| `test.js` | `node test.js` — 76 checks |
 | `program/` | The vault program (Rust), plus `set_program_id.py` |
 | `.github/workflows/deploy-devnet.yml` | Builds and deploys the program to devnet |
 
@@ -39,9 +40,14 @@ A phone-first web wallet for the [Solana Winternitz Vault](https://github.com/de
 3. **Settings → Pages → Build and deployment → Deploy from a branch → `main` / root → Save**.
 4. After a minute, open `https://<your-username>.github.io/abross-quantum-vault/`.
 
-## Our devnet program
+## Our devnet programs
 
-Deployed and final (no upgrade authority): `3BJALk81QS64d2fokk3FBx4QQ2is6W5xANiyzPYghacm`, built as SBPF v3. It's the wallet's default program ID.
+Both deployed final (no upgrade authority), SBPF v3:
+
+| Version | Program ID | Scheme |
+| --- | --- | --- |
+| v2 (default) | `AAgtGYqhccHHz2uBLYogooUtuSwHvbReKJQaM4RfY9YJ` | Winternitz + WOTS+C fixed digest sum 4,080 |
+| v1 | `3BJALk81QS64d2fokk3FBx4QQ2is6W5xANiyzPYghacm` | Original solana-winternitz v0.1.1 (no checksum) |
 
 Devnet now only accepts SBPF v3 programs, which call syscalls by hash. `program/patches/` holds copies of `solana-nostd-sha256` and `solana-nostd-keccak` 0.1.3 with that one change; the vault code itself is unchanged apart from its program ID.
 
