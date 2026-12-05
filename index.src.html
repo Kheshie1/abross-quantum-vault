@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Vault · Devnet</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0d2e);--panel:light-dark(#f3f2fb,#1a1746);--ink:light-dark(#16143f,#ecebff);--soft:light-dark(#5b5890,#a9a6d8);--line:light-dark(#dcdaf0,#2e2a6a);--gold:light-dark(#b8860b,#f0c24b);--indigo:light-dark(#2b2785,#8c86ff);--red:light-dark(#c62839,#ff5d6c);--ok:light-dark(#1d7a4a,#5fd49a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}h1{font-size:clamp(28px,6vw,40px)}h2{font-size:21px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(160deg,#1b1866,#2b2785 60%,#3a2f8f);color:#fff;padding:24px 16px}.hero>div{max-width:760px;margin:0 auto}
+.hero p{color:#d9d7ff;margin:.3em 0 0}.tag{color:#f0c24b;font-weight:600;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--soft)}.warn{color:var(--red);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--indigo);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.gold{background:var(--gold);color:#16143f}button.bad{background:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:10px}
+input{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.big{font-family:Outfit,sans-serif;font-size:clamp(32px,8vw,44px);font-weight:700;line-height:1}.big small{font-size:16px;color:var(--soft)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.p-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.p-bad{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}.p-wait{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold)}
+#log{max-height:260px;overflow:auto;font-size:13px}#log div{padding:4px 0;border-bottom:1px solid var(--line)}
+a{color:var(--indigo)}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div>
+  <div class="tag">AbrossMask · Quantum Vault · Phase 2 · DEVNET ONLY</div>
+  <h1>Quantum-safe vaults on Solana devnet</h1>
+  <p>Talks to the Solana Winternitz Vault program. Your SOL sits at an address made from a hash-based key. Each vault signs exactly once; the change always moves to the next vault.</p>
+</div></header>
+<main>
+
+<section class="card" id="setupCard">
+  <h2>1 · Your wallet backup</h2>
+  <div id="noWallet">
+    <p style="margin-top:0">One 64-character backup rebuilds every vault key and the fee-payer key. Devnet only: it is kept in this browser's storage.</p>
+    <div class="row"><button id="createBtn">Create new wallet</button></div>
+    <label>Or restore from backup<input id="restoreIn" placeholder="64 hex characters" autocomplete="off" spellcheck="false"></label>
+    <div class="row"><button class="ghost" id="restoreBtn">Restore</button></div>
+  </div>
+  <div id="haveWallet" class="hide">
+    <details><summary>Show backup (write it down)</summary><p class="mono" id="backup"></p><div class="row"><button class="ghost" id="copyBackup">Copy</button><button class="ghost bad" id="forgetBtn" style="color:#fff">Remove wallet from this browser</button></div></details>
+  </div>
+</section>
+
+<section class="card hide" id="netCard">
+  <h2>2 · Network and program</h2>
+  <label>Devnet RPC<input id="rpcIn" value="https://api.devnet.solana.com" autocomplete="off"></label>
+  <label>Vault program ID<input id="pidIn" class="mono" autocomplete="off"></label>
+  <div class="row"><button class="ghost" id="checkBtn">Check program</button><span id="progStatus" class="pill p-wait">Not checked</span></div>
+  <p class="note" id="progNote"></p>
+</section>
+
+<section class="card hide" id="feeCard">
+  <h2>3 · Fee payer (pays network fees)</h2>
+  <p class="mono" id="feeAddr"></p>
+  <div class="big"><span id="feeBal">–</span> <small>SOL</small></div>
+  <div class="row"><button id="airdropBtn">Get 1 devnet SOL</button><button class="ghost" id="copyFee">Copy address</button><button class="ghost" id="refreshBtn">Refresh</button></div>
+  <p class="note">If the airdrop is rate-limited, paste the address at <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a> (devnet). An ordinary Ed25519 key pays fees only; your savings sit in the vault.</p>
+</section>
+
+<section class="card hide" id="vaultCard">
+  <h2>4 · Current vault <span id="vIdx"></span></h2>
+  <p class="mono" id="vAddr"></p>
+  <div class="big"><span id="vBal">–</span> <small>SOL</small></div>
+  <div class="row"><span id="vState" class="pill p-wait">…</span><a id="vLink" target="_blank" rel="noopener">View on explorer</a></div>
+  <div class="row"><button id="openBtn">Open this vault</button></div>
+  <label>Deposit from fee payer (SOL)<input id="depIn" inputmode="decimal" value="0.5"></label>
+  <div class="row"><button class="gold" id="depBtn">Deposit</button></div>
+</section>
+
+<section class="card hide" id="spendCard">
+  <h2>5 · Send from the vault</h2>
+  <p class="note" style="margin-top:0">Signs <span class="mono">amount + recipient + next vault</span> once. The rest of the balance moves to vault <span id="nextIdx"></span>, which is opened first.</p>
+  <label>Amount (SOL)<input id="amtIn" inputmode="decimal" placeholder="0.1"></label>
+  <label>Recipient address<input id="toIn" class="mono" autocomplete="off" spellcheck="false"></label>
+  <div class="row"><button id="sendBtn">Sign once and send</button></div>
+  <div id="retryBox" class="hide"><p class="warn">The last send did not confirm. Its signature may be public, so this vault must never sign anything else. Re-send the exact same payment:</p><div class="row"><button class="bad" id="retryBtn">Re-send the same payment</button></div></div>
+</section>
+
+<section class="card hide" id="logCard">
+  <h2>Activity</h2><div id="log"></div>
+</section>
+
+<section class="card">
+  <h2>Safety notes</h2>
+  <ul class="note" style="padding-left:1.2em;margin:0">
+    <li>Devnet SOL has no value. Do not use this with real money: nothing here is audited.</li>
+    <li>Each vault key signs one message, ever. This app records the message before sending and refuses anything different.</li>
+    <li>The program's v0.1.1 signatures have no checksum, so a leaked, unconfirmed signature could be forged against with about 2<sup>45</sup> hashes. That is why a failed send can only be re-sent unchanged, and quickly.</li>
+    <li>Program: <a href="https://github.com/deanmlittle/solana-winternitz-vault" target="_blank" rel="noopener">deanmlittle/solana-winternitz-vault</a> (MIT). Solana itself still runs on Ed25519.</li>
+  </ul>
+</section>
+</main>
+
+<script>
+<!--CORE-->
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = { get(k, d) { try { const v = localStorage.getItem('qv.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+            set(k, v) { try { localStorage.setItem('qv.' + k, JSON.stringify(v)); } catch {} } };
+let master = null, fee = null, net, pid, cur, nxt;
+const sol = l => (Number(l) / QV.LAMPORTS).toLocaleString(undefined, { maximumFractionDigits: 6 });
+const toLamports = s => { const v = String(s).trim(); if (!/^\d+(\.\d{1,9})?$/.test(v)) throw new Error('Enter an amount like 0.25'); const [a, b = ''] = v.split('.'); return BigInt(a) * 1000000000n + BigInt((b + '000000000').slice(0, 9)); };
+const ex = (kind, id) => `https://explorer.solana.com/${kind}/${id}?cluster=devnet`;
+function log(text, link) {
+  const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString() + ' · ' + text;
+  if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' view'; d.append(a); }
+  $('log').prepend(d); $('logCard').classList.remove('hide');
+}
+const busy = (on) => document.querySelectorAll('main button').forEach(b => b.disabled = on);
+
+// state per program: { current: n, signed: { n: {msgHex, kind, amount, to, refund} } }
+const stKey = () => 'state.' + pid;
+const st = () => S.get(stKey(), { current: 0, signed: {} });
+const save = s => S.set(stKey(), s);
+
+async function confirm(sig) {
+  for (let i = 0; i < 40; i++) {
+    const s = await net.status(sig);
+    if (s && s.err) throw new Error('Transaction failed: ' + JSON.stringify(s.err));
+    if (s && (s.confirmationStatus === 'confirmed' || s.confirmationStatus === 'finalized')) return;
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  throw new Error('Not confirmed after 60 s');
+}
+async function sendIxs(ixs, label) {
+  const { blockhash } = await net.blockhash();
+  const tx = await QV.buildTx(fee, ixs, blockhash);
+  const sig = await net.send(tx);
+  log(label + ' sent', ex('tx', sig)); await confirm(sig); log(label + ' confirmed'); return sig;
+}
+
+function loadVaults() {
+  const s = st(); pid = $('pidIn').value.trim();
+  cur = QV.vaultFromMaster(master, s.current, pid); nxt = QV.vaultFromMaster(master, s.current + 1, pid);
+  $('vIdx').textContent = '#' + (s.current + 1); $('nextIdx').textContent = '#' + (s.current + 2);
+  $('vAddr').textContent = cur.addressB58; $('vLink').href = ex('address', cur.addressB58);
+  $('retryBox').classList.toggle('hide', !s.signed[s.current]);
+}
+async function refresh() {
+  try {
+    const [fb, acc] = await Promise.all([net.balance(fee.address), net.account(cur.addressB58)]);
+    $('feeBal').textContent = sol(fb);
+    const opened = acc && acc.owner === pid;
+    $('vBal').textContent = acc ? sol(acc.lamports) : '0';
+    $('vState').className = 'pill ' + (opened ? 'p-ok' : 'p-wait'); $('vState').textContent = opened ? 'Open' : (acc ? 'Funded but not opened by the program' : 'Not opened yet');
+    $('openBtn').classList.toggle('hide', !!opened);
+    return { fb, acc, opened };
+  } catch (e) { log('Refresh failed: ' + e.message); }
+}
+async function checkProgram() {
+  try {
+    const a = await net.account(pid);
+    const okp = a && a.executable;
+    $('progStatus').className = 'pill ' + (okp ? 'p-ok' : 'p-bad'); $('progStatus').textContent = okp ? 'Program found on devnet' : 'Program not found';
+    $('progNote').textContent = okp ? '' : 'This program is not deployed on devnet. Deploy your own copy (see the README) and paste its ID here.';
+  } catch (e) { $('progStatus').textContent = 'Check failed'; $('progNote').textContent = e.message; }
+}
+async function start() {
+  fee = await QV.feePayerFromMaster(master);
+  for (const id of ['netCard', 'feeCard', 'vaultCard', 'spendCard']) $(id).classList.remove('hide');
+  $('noWallet').classList.add('hide'); $('haveWallet').classList.remove('hide');
+  $('backup').textContent = QV.hex(master); $('feeAddr').textContent = fee.address;
+  $('pidIn').value = S.get('pid', QV.DEFAULT_PROGRAM_ID); $('rpcIn').value = S.get('rpc', 'https://api.devnet.solana.com');
+  net = QV.rpc($('rpcIn').value.trim()); pid = $('pidIn').value.trim();
+  loadVaults(); await checkProgram(); await refresh();
+}
+async function guarded(fn) { busy(true); try { await fn(); } catch (e) { log('Error: ' + (e.message || e)); } finally { busy(false); loadVaults(); await refresh(); } }
+
+$('createBtn').onclick = () => { master = crypto.getRandomValues(new Uint8Array(32)); S.set('master', QV.hex(master)); start(); };
+$('restoreBtn').onclick = () => { try { const m = QV.unhex($('restoreIn').value); if (m.length !== 32) throw 0; master = m; S.set('master', QV.hex(m)); start(); } catch { $('restoreIn').setCustomValidity('Paste the 64-character backup'); $('restoreIn').reportValidity(); } };
+$('restoreIn').oninput = e => e.target.setCustomValidity('');
+$('copyBackup').onclick = () => navigator.clipboard.writeText(QV.hex(master)).then(() => log('Backup copied')).catch(() => {});
+$('copyFee').onclick = () => navigator.clipboard.writeText(fee.address).then(() => log('Address copied')).catch(() => {});
+let forgetArmed = false;
+$('forgetBtn').onclick = () => { if (!forgetArmed) { forgetArmed = true; $('forgetBtn').textContent = 'Tap again to remove'; setTimeout(() => { forgetArmed = false; $('forgetBtn').textContent = 'Remove wallet from this browser'; }, 4000); return; }
+  try { localStorage.removeItem('qv.master'); } catch {} location.reload(); };
+$('rpcIn').onchange = () => { S.set('rpc', $('rpcIn').value.trim()); net = QV.rpc($('rpcIn').value.trim()); refresh(); };
+$('pidIn').onchange = () => { S.set('pid', $('pidIn').value.trim()); loadVaults(); checkProgram(); refresh(); };
+$('checkBtn').onclick = checkProgram;
+$('refreshBtn').onclick = refresh;
+$('airdropBtn').onclick = () => guarded(async () => { const sig = await net.airdrop(fee.address, 1e9); log('Airdrop requested', ex('tx', sig)); await confirm(sig); log('Airdrop arrived'); });
+$('openBtn').onclick = () => guarded(() => sendIxs([QV.ixOpenVault(pid, fee.address, cur)], `Open vault #${cur.index + 1}`));
+$('depBtn').onclick = () => guarded(async () => {
+  const r = await refresh(); if (!r || !r.opened) throw new Error('Open the vault before depositing');
+  await sendIxs([QV.ixTransfer(fee.address, cur.addressB58, toLamports($('depIn').value))], 'Deposit');
+});
+
+async function doSplit(rec) {
+  const msg = QV.splitMessage(BigInt(rec.amount), rec.to, rec.refund);
+  if (QV.hex(msg) !== rec.msgHex) throw new Error('Refusing: message changed');
+  const { sig } = QV.wotsSign(cur.sk, msg);
+  if (!QV.eqBytes(QV.merklize(QV.wotsRecover(sig, msg)), cur.root)) throw new Error('Self-check failed');
+  await sendIxs([QV.ixSplitVault(pid, cur, sig, BigInt(rec.amount), rec.to, rec.refund)], `Send from vault #${cur.index + 1}`);
+  const s = st(); s.current = cur.index + 1; save(s); log(`Vault #${cur.index + 1} closed; change is in vault #${cur.index + 2}`);
+}
+$('sendBtn').onclick = () => guarded(async () => {
+  const s = st(); if (s.signed[s.current]) throw new Error('This vault already signed. Use “Re-send the same payment”.');
+  const amount = toLamports($('amtIn').value), to = QV.b58encode(QV.pubkey($('toIn').value.trim()));
+  if (to === cur.addressB58 || to === nxt.addressB58) throw new Error('Pick a recipient other than your vaults');
+  const r = await refresh(); if (!r || !r.opened) throw new Error('This vault is not open');
+  if (amount <= 0n || amount > BigInt(r.acc.lamports)) throw new Error('Amount must be above 0 and at most the vault balance');
+  const toBal = await net.balance(to), rent = BigInt(await net.rentExempt(0));
+  if (toBal === 0 && amount < rent) throw new Error(`A brand-new recipient needs at least ${sol(rent)} SOL`);
+  // 1. next vault must exist (program-owned) before it receives the change
+  const nAcc = await net.account(nxt.addressB58);
+  if (!nAcc) await sendIxs([QV.ixOpenVault(pid, fee.address, nxt)], `Open vault #${nxt.index + 1}`);
+  else if (nAcc.owner !== pid) throw new Error('Next vault address is in use by someone else');
+  // 2. record the one message this vault will ever sign, THEN sign and send
+  const rec = { kind: 'split', amount: amount.toString(), to, refund: nxt.addressB58, msgHex: QV.hex(QV.splitMessage(amount, to, nxt.addressB58)) };
+  s.signed[s.current] = rec; save(s);
+  await doSplit(rec);
+});
+$('retryBtn').onclick = () => guarded(async () => {
+  const s = st(), rec = s.signed[s.current]; if (!rec) return;
+  const acc = await net.account(cur.addressB58);
+  if (!acc) { s.current += 1; save(s); log('The earlier send had already gone through.'); return; }
+  await doSplit(rec);
+});
+
+const saved = S.get('master', null);
+if (saved) { try { master = QV.unhex(saved); start(); } catch { } }
+}
+</script>
+</body>
+</html>
