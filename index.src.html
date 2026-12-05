@@ -211,7 +211,7 @@ async function doSplit(rec) {
   if (QV.hex(msg) !== rec.msgHex) throw new Error('Refusing: message changed');
   const { sig } = QV.wotsSign(cur.sk, msg);
   if (!QV.eqBytes(QV.merklize(QV.wotsRecover(sig, msg)), cur.root)) throw new Error('Self-check failed');
-  await sendIxs([QV.ixSplitVault(pid, cur, sig, BigInt(rec.amount), rec.to, rec.refund)], `Send from vault #${cur.index + 1}`);
+  await sendIxs([QV.ixComputeLimit(), QV.ixSplitVault(pid, cur, sig, BigInt(rec.amount), rec.to, rec.refund)], `Send from vault #${cur.index + 1}`);
   const s = st(); s.current = cur.index + 1; save(s); log(`Vault #${cur.index + 1} closed; change is in vault #${cur.index + 2}`);
 }
 $('sendBtn').onclick = () => guarded(async () => {

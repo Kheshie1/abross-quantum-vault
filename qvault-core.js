@@ -168,6 +168,9 @@ function ixCloseVault(programId, vault, sig, refund) {
       { pubkey: pubkey(refund), isSigner: false, isWritable: true }],
     data: cat(new Uint8Array([2]), sigBytes(sig), new Uint8Array([vault.bump])) };
 }
+// Winternitz verification costs thousands of keccak syscalls: ask for Solana's max per-transaction budget.
+const COMPUTE_BUDGET_PROGRAM = 'ComputeBudget111111111111111111111111111111';
+const ixComputeLimit = (units = 1400000) => ({ programId: pubkey(COMPUTE_BUDGET_PROGRAM), keys: [], data: cat(new Uint8Array([2]), u32le(units)) });
 function ixTransfer(from, to, lamports) {
   return { programId: pubkey(SYSTEM_PROGRAM), keys: [
       { pubkey: pubkey(from), isSigner: true, isWritable: true },
@@ -235,6 +238,6 @@ function rpc(url) {
 const api = { enc, cat, hex, unhex, u64le, eqBytes, keccak256, sha3_256, sha256, b58encode, b58decode, pubkey, isOnCurve, findProgramAddress,
   HASH_LENGTH, CHAINS, deriveWotsPrivkey, wotsPubkey, wotsSign, wotsRecover, merklize, sigBytes, chain,
   DEFAULT_PROGRAM_ID, ORIGINAL_PROGRAM_ID, SYSTEM_PROGRAM, LAMPORTS, vaultFromMaster, splitMessage, closeMessage,
-  ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
+  ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, ixComputeLimit, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.QV = api;
 })(typeof window !== 'undefined' ? window : globalThis);
