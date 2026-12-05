@@ -16,7 +16,7 @@ for (const n of [0, 1, 55, 135, 136, 137, 271, 272, 273, 600, 1000]) {
 
 // 2. Base58 + program id bytes from lib.rs
 const ID = [0x0e,0x09,0x41,0x96,0x88,0xf6,0x50,0xcd,0xb0,0x5d,0x81,0x14,0x81,0xe4,0x9a,0x03,0x4a,0xd6,0xb9,0x89,0x00,0x31,0x23,0x65,0x90,0xb0,0xef,0x63,0x98,0x19,0x46,0xf2];
-ok(hex(QV.b58decode(QV.DEFAULT_PROGRAM_ID)) === hex(new Uint8Array(ID)), 'program id bytes');
+ok(hex(QV.b58decode(QV.ORIGINAL_PROGRAM_ID)) === hex(new Uint8Array(ID)), 'program id bytes');
 ok(QV.b58encode(new Uint8Array(32)) === QV.SYSTEM_PROGRAM, 'system program b58');
 
 // 3. On-curve: every real Ed25519 public key is on the curve; random bytes ~50%
@@ -58,7 +58,7 @@ ok(QV.eqBytes(QV.sigBytes(QV.wotsSign(v0.sk, msg).sig), QV.sigBytes(sig)), 're-s
 (async () => {
   const fp = await QV.feePayerFromMaster(master);
   const bh = QV.b58encode(nc.randomBytes(32));
-  const open = await QV.buildTx(fp, [QV.ixOpenVault(QV.DEFAULT_PROGRAM_ID, fp.address, v1)], bh);
+  const open = await QV.buildTx(fp, [QV.ixOpenVault(QV.ORIGINAL_PROGRAM_ID, fp.address, v1)], bh);
   const split = await QV.buildTx(fp, [QV.ixSplitVault(QV.DEFAULT_PROGRAM_ID, v0, sig, 1337n, dest, v1.address)], bh);
   const closeSig = QV.wotsSign(v0.sk, QV.closeMessage(fp.address)).sig;
   const close = await QV.buildTx(fp, [QV.ixCloseVault(QV.DEFAULT_PROGRAM_ID, v0, closeSig, fp.address)], bh);

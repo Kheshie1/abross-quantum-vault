@@ -22,7 +22,13 @@ A phone-first web wallet for the [Solana Winternitz Vault](https://github.com/de
 3. **Settings → Pages → Build and deployment → Deploy from a branch → `main` / root → Save**.
 4. After a minute, open `https://<your-username>.github.io/abross-quantum-vault/`.
 
-## Deploy our own vault program (once)
+## Our devnet program
+
+Deployed and final (no upgrade authority): `3BJALk81QS64d2fokk3FBx4QQ2is6W5xANiyzPYghacm`, built as SBPF v3. It's the wallet's default program ID.
+
+Devnet now only accepts SBPF v3 programs, which call syscalls by hash. `program/patches/` holds copies of `solana-nostd-sha256` and `solana-nostd-keccak` 0.1.3 with that one change; the vault code itself is unchanged apart from its program ID.
+
+## Deploy another copy (optional)
 
 The original program isn't deployed on devnet, so `program/` holds a copy of [deanmlittle/solana-winternitz-vault](https://github.com/deanmlittle/solana-winternitz-vault) (MIT, unchanged except its program ID). A GitHub Action builds it and deploys a fresh copy with `--final`, so **nobody can ever upgrade it**, which also removes the upgrade-key risk.
 

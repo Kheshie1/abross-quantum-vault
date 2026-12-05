@@ -135,7 +135,8 @@ function merklize(pk) {
 const sigBytes = sig => cat(...sig); // 896 bytes
 
 /* ---------- program instructions ---------- */
-const DEFAULT_PROGRAM_ID = 'wntrRTssxbf1rz9RPJ4xNBbpXxfsidQJT177NN3MXhB';
+const DEFAULT_PROGRAM_ID = '3BJALk81QS64d2fokk3FBx4QQ2is6W5xANiyzPYghacm'; // our final (non-upgradeable) devnet deploy, SBPF v3
+const ORIGINAL_PROGRAM_ID = 'wntrRTssxbf1rz9RPJ4xNBbpXxfsidQJT177NN3MXhB'; // Dean Little's, not on devnet
 const SYSTEM_PROGRAM = '11111111111111111111111111111111';
 const LAMPORTS = 1e9;
 
@@ -233,7 +234,7 @@ function rpc(url) {
 
 const api = { enc, cat, hex, unhex, u64le, eqBytes, keccak256, sha3_256, sha256, b58encode, b58decode, pubkey, isOnCurve, findProgramAddress,
   HASH_LENGTH, CHAINS, deriveWotsPrivkey, wotsPubkey, wotsSign, wotsRecover, merklize, sigBytes, chain,
-  DEFAULT_PROGRAM_ID, SYSTEM_PROGRAM, LAMPORTS, vaultFromMaster, splitMessage, closeMessage,
+  DEFAULT_PROGRAM_ID, ORIGINAL_PROGRAM_ID, SYSTEM_PROGRAM, LAMPORTS, vaultFromMaster, splitMessage, closeMessage,
   ixOpenVault, ixSplitVault, ixCloseVault, ixTransfer, compileMessage, shortvec, TX_LIMIT, feePayerFromMaster, buildTx, toBase64, rpc };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.QV = api;
 })(typeof window !== 'undefined' ? window : globalThis);
